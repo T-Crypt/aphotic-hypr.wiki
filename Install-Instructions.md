@@ -1,0 +1,39 @@
+**NOTE: Yay must be installed // Install script coming soon
+```
+git clone https://aur.archlinux.org/yay.git
+cd yay
+makepkg -si
+```
+
+🗄️ Dependencies
+
+```
+yay -S hyprland-bin kitty waybar-hyprland \
+    swaybg swaylock-effects sddm-git wlogout mako thunar \
+    ttf-jetbrains-mono-nerd thunar-archive-plugin file-roller noto-fonts-emoji \
+    polkit-gnome python-requests swww starship \
+    swappy grim slurp pamixer brightnessctl gvfs \
+    bluez bluez-utils neofetch lxappearance xfce4-settings \
+    dracula-gtk-theme dracula-icons-git xdg-desktop-portal-hyprland-git \
+    python python-pyamdgpuinfo jq network-manager-applet blueman \
+    oh-my-zsh-git zsh-autosuggestions zsh-synxtax-highlighting \
+    zsh-theme-powerlevel10k-git eza rofi-lbonn-wayland-git \
+    nwg-look
+```
+
+
+Theming Packages
+```
+yay -S pywal-git python-pywalfox python-pywayland
+```
+
+💻 Install
+```
+git clone https://github.com/T-Crypt/dots && cd dots
+cp -R .configs/* ~/.config/
+cd .configs
+cp .zshrc $HOME
+cp .pk10k.zsh $HOME
+sudo systemctl enable sddm.service
+sudo systemctl start sddm.service
+```
