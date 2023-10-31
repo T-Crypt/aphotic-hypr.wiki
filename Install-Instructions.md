@@ -1,11 +1,12 @@
-**NOTE: Yay must be installed // Install script coming soon
+### Yay
+
 ```
 git clone https://aur.archlinux.org/yay.git
 cd yay
 makepkg -si
 ```
 
-🗄️ Dependencies
+### Dependencies
 
 ```
 yay -S hyprland-bin kitty waybar-hyprland \
@@ -22,12 +23,12 @@ yay -S hyprland-bin kitty waybar-hyprland \
 ```
 
 
-Theming Packages
+### Theming Packages
 ```
 yay -S pywal-git python-pywalfox python-pywayland
 ```
 
-💻 Install
+### Install
 ```
 git clone https://github.com/T-Crypt/dots && cd dots
 cp -R .configs/* ~/.config/
@@ -38,8 +39,26 @@ sudo systemctl enable sddm.service
 sudo systemctl start sddm.service
 ```
 
-Additional Packages
+### Additional Packages
 
 ```
 yay -S firefox visual-studio-code-bin 
 ```
+
+### Changes to Make
+
+1. You need to edit the wttr-in.py script to change city location
+
+Current Location: Denver, CO
+
+`.config/waybar/scripts/waybar-wttr.py`
+
+2. Copy the icomoon-feather.ttf to .local fonts from src folder
+
+`cp iconmoon-feather.ttf ~/.local/share/fonts/`
+or
+`mkdir ~/.local/share/fonts && cp icomoon-feather.ttf ~/.local/share/fonts`
+
+3. Change the pywall script username - Line 5 on wallswticher.py 
+
+`wallpath = r"/home/CHANGEME/.config/swww"`
