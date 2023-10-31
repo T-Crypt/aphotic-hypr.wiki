@@ -22,12 +22,6 @@ yay -S hyprland-bin kitty waybar-hyprland \
     nwg-look
 ```
 
-
-### Theming Packages
-```
-yay -S pywal-git python-pywalfox python-pywayland
-```
-
 ### Install
 ```
 git clone https://github.com/T-Crypt/dots && cd dots
@@ -37,6 +31,11 @@ cp .zshrc $HOME
 cp .pk10k.zsh $HOME
 sudo systemctl enable sddm.service
 sudo systemctl start sddm.service
+```
+
+### Theming Packages
+```
+yay -S pywal-git python-pywalfox python-pywayland
 ```
 
 ### Additional Packages
