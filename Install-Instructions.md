@@ -37,3 +37,9 @@ cp .pk10k.zsh $HOME
 sudo systemctl enable sddm.service
 sudo systemctl start sddm.service
 ```
+
+Additional Packages
+
+```
+yay -S firefox visual-studio-code-bin 
+```
