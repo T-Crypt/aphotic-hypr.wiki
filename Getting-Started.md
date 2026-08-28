@@ -1,155 +1,151 @@
 # Getting Started
 
-This guide will help you get started with Noctis-Hypr and set up your desktop environment.
+This guide gets you from a fresh clone to a working, themed Hyprland desktop, then points you at what's worth trying first.
 
 ## Prerequisites
 
-Before installing Noctis-Hypr, ensure you have:
+1. **Arch Linux or a derivative** — Aphotic assumes Arch/AUR throughout the installer; no other distro is supported.
+2. **Hyprland installed** — the window manager must already be working.
+3. **Internet connection** — for package installation.
+4. **An AUR helper** — `yay` or `paru`.
 
-1. **Arch Linux or a derivative** - Noctis-Hypr is designed specifically for Arch/AUR
-2. **Hyprland installed** - The window manager must be working properly
-3. **Internet connection** - For package installation and updates
-4. **AUR helper** - Such as `yay`, `paru`, or `pacman` with AUR support
-
-## Installation Steps
+## Installation
 
 ### 1. Clone the Repository
 
 ```bash
-git clone https://github.com/T-Crypt/Noctis-Hypr.git
-cd Noctis-Hypr
+git clone https://github.com/T-Crypt/Aphotic-Hypr && cd Aphotic-Hypr
 chmod +x install.sh
 ```
 
 ### 2. Run the Installer
 
-#### Interactive Mode (Recommended)
-
-The interactive installer will guide you through selecting:
-- Base profile (`minimal` or `full`)
-- Optional layers (`gaming`, `dev`, `ai`) 
-- Theme selection
-
 ```bash
 ./install.sh
 ```
 
-#### Automated Installation
-
-For automated setup without prompts:
+The interactive wizard walks you through: base profile (`minimal` or `full`), optional layers (`gaming`, `dev`, `ai`, `exploit`), a theme, whether to install the optional Aphotic Assistant (NVIDIA only), and whether to fetch the larger wallpaper pool. If you'd rather skip straight to a specific setup:
 
 ```bash
-# Install with full profile and gaming + dev layers
-./install.sh --profile full --with gaming,dev
-
-# Dry run to see what would be installed
-./install.sh --profile full --with gaming,dev --dry-run
+./install.sh --profile full --with gaming,dev --dry-run   # preview first
+./install.sh --profile full --with gaming,dev             # then actually install
 ```
+
+Full flag reference is on the [Installation](Installation) page — including how to select an `exploit` layer non-interactively, which needs an extra disclaimer flag.
 
 ### 3. Configuration
 
-After installation, Noctis-Hypr creates a `noctis.toml` file that stores your configuration choices. This file becomes the source of truth for all future installations and updates.
+Aphotic writes your resolved choices to `aphotic.toml` at the repo root. Every future `./install.sh` or `aphotic update` re-resolves against that file instead of re-asking the wizard.
 
 ## Understanding Your Setup
 
 ### Profiles
 
-Noctis-Hypr uses profiles to define base package sets:
-
-- **Minimal**: Essential packages only (Hyprland, Quickshell, Kitty, awww, Rofi)
-- **Full**: Complete Noctis experience with theming, shell tooling, media, file management, etc.
+| Profile | What you get |
+|---|---|
+| `minimal` | Hyprland, Quickshell, Kitty, awww, plus what the always-loaded Quickshell shell itself needs (wallust, grim/slurp/swappy, brightnessctl, swaylock-effects) — a bare tiling desktop. |
+| `full` | Everything in `minimal`, plus the complete Aphotic experience: theming, shell tooling (ZSH, Powerlevel10k, Starship), media, file management, Bluetooth, SDDM, and more. |
 
 ### Layers
 
-Add-ons that extend your profile:
+| Layer | Adds |
+|---|---|
+| `gaming` | GameMode, MangoHud, Steam |
+| `dev` | Neovim, tmux, fzf, ripgrep, fd, lazygit |
+| `ai` | Ollama + llmfit hardware-aware model recommendations |
+| `exploit` | Offensive-security/CTF tooling, split into sublayers — see [Security](Security) |
 
-- **Gaming**: GameMode, MangoHud, Steam
-- **Dev**: Neovim, tmux, fzf, ripgrep, fd, lazygit  
-- **AI**: Ollama (local AI backend)
+Layers are additive and dedupe against the base and each other — combine whatever fits.
 
 ### Custom Apps
 
-Add custom applications by editing `profiles/custom_apps.lst`. These are automatically included in your installation.
+Add your own applications to `profiles/custom_apps.lst`. They're folded into the resolved package list automatically, no separate prompt.
 
 ## Key Features to Explore
 
-### Quickshell Integration
+### The Quickshell Shell
 
-Noctis-Hypr replaces traditional components with a hand-vendored Quickshell shell:
+Aphotic replaces Waybar, Mako, Swaylock, and Rofi with one hand-vendored Quickshell shell:
 
-- **Bar**: Left-side vertical bar with workspaces, active window, tray, clock, status icons
-- **Launcher**: Search box with mode switching (`>`, `:`, `/`, `~`)  
-- **Notifications**: Mako-style popups in top-right corner
-- **OSD**: Volume/mic/brightness popups on change
-- **Lock Screen**: Real PAM authentication via `swaylock`
-- **Power Menu**: Lock, suspend, log out, hibernate, reboot, shut down
+- **Bar** — four swappable styles: **Full** (dockable, pill/square background), **Dock** (floating macOS-style app dock), **Taskbar** (Windows-style grouped task list), **Minimal** (thin single-accent icon strip). Switch live via Settings → Bar, `aphotic bar style <name>`, or cycle with <kbd>Super</kbd>+<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>B</kbd>.
+- **Launcher** (<kbd>Super</kbd>+<kbd>A</kbd>) — one search box, mode switched by a prefix: nothing for apps, `>` clipboard history, `:` emoji, `/` window switching, `~` wallpaper, `@` jump to a project.
+- **Notifications** — real popup toasts, top-right, cleared with <kbd>Super</kbd>+<kbd>Shift</kbd>+<kbd>N</kbd>.
+- **Lock screen** — a real `ext-session-lock-v1` surface with real PAM auth, <kbd>Super</kbd>+<kbd>L</kbd>.
+- **Command Center** (<kbd>Super</kbd>+<kbd>D</kbd>) — clock/calendar/media, Pomodoro, weather, Wi-Fi/Bluetooth/DND toggles, live performance cards, an AI Chat tab.
+- **Settings** (<kbd>Super</kbd>+<kbd>I</kbd>) — a full-screen control center covering appearance, personalization, bar style, displays, AI, power, plugins, and more.
+- **Intelligence** (<kbd>Super</kbd>+<kbd>Shift</kbd>+<kbd>A</kbd>) — a fast, always-ready AI quick-chat popout with its own persisted session history.
 
-### Theming System
+See [Supported Features](Supported-Features) for the full list.
 
-The theming system generates colors from wallpapers and applies them consistently:
+### Theming
+
+Colors are generated from your wallpaper and applied across the whole stack live:
 
 ```bash
-# List available themes
-noctis theme list
-
-# Apply a specific theme  
-noctis theme set <theme-name>
-
-# Cycle through themes
-noctis theme next    # Switch to next theme
-noctis theme prev    # Switch to previous theme
+aphotic theme list          # see the 8 built-in themes
+aphotic theme set <name>    # apply one
+aphotic theme next          # cycle forward (Super+.)
+aphotic theme prev          # cycle backward (Super+,)
+aphotic wallpaper --next    # advance to the next wallpaper within the active theme
+aphotic wallpaper --random  # pick a random one instead
 ```
+
+See [Theming](Theming) for how the pipeline actually works.
 
 ### Keybindings
 
-All keybindings are defined in `Configs/hypr/keybinds.lua`. The default shortcuts include:
+All keybinds live in `Configs/hypr/keybinds.lua`. A few to start with:
 
-- **Launcher**: `SUPER+A` or `SUPER+SPACE`
-- **Apps**: `SUPER+T` (Kitty), `SUPER+E` (Thunar), `SUPER+C` (VS Code), `SUPER+F` (Firefox)
-- **Window Management**: `SUPER+Q` (quit), `SUPER+V` (toggle floating), workspace switching
-- **System**: `SUPER+L` (lock), `SUPER+BACKSPACE` (power menu)
+- <kbd>Super</kbd>+<kbd>A</kbd> / <kbd>Super</kbd>+<kbd>Space</kbd> — launcher
+- <kbd>Super</kbd>+<kbd>T</kbd> / <kbd>E</kbd> / <kbd>C</kbd> / <kbd>F</kbd> — Kitty / Thunar / VS Code / Firefox
+- <kbd>Super</kbd>+<kbd>D</kbd> — Command Center, <kbd>Super</kbd>+<kbd>I</kbd> — Settings
+- <kbd>Super</kbd>+<kbd>Q</kbd> — close window, <kbd>Super</kbd>+<kbd>V</kbd> — toggle floating
+- <kbd>Super</kbd>+<kbd>L</kbd> — lock, <kbd>Super</kbd>+<kbd>Backspace</kbd> — power menu
 
-## Updating Your Installation
+Full reference: [Keybindings](Keybindings).
 
-To update to the latest version:
+### Terminal Games
 
 ```bash
-cd Noctis-Hypr
+aphotic play snake
+aphotic play hangman
+aphotic play guess
+```
+
+Snake's board sizes to your actual terminal window and speeds up as your score climbs; all three track a persisted best score/win record.
+
+## Updating
+
+```bash
+cd Aphotic-Hypr
 git pull
 ./install.sh
 ```
 
-The installer will detect your existing configuration and re-resolve it against upstream changes, creating a new backup before applying modifications.
+Or just `aphotic update` from anywhere once installed — it does the pull and re-deploy for you. Either way, your current configs are snapshotted first.
 
 ## Uninstalling
-
-If you want to remove Noctis-Hypr and restore your previous configuration:
 
 ```bash
 ./uninstall.sh
 ```
 
-This will restore your most recent backup. For complete removal including packages:
-
-```bash
-./uninstall.sh --purge-packages
-```
+Restores your most recent backup. Add `--purge-packages` to also remove what your profile installed (behind its own confirmation).
 
 ## Next Steps
 
-1. **Explore the documentation**: Check out the [Installation Guide](Installation), [Profiles & Layers](Profiles-and-Layers), and [Theming](Theming) pages for detailed information.
-2. **Customize your setup**: Try different profile/layer combinations to find what works best for you.
-3. **Learn keybindings**: Spend time familiarizing yourself with the default shortcuts.
-4. **Try terminal games**: Use `noctis play` command to enjoy some fun terminal-based games.
-5. **Contribute**: If you have improvements, consider contributing back to the project!
+1. **Read the docs** — [Installation](Installation), [Profiles & Layers](Profiles-and-Layers), [Theming](Theming), [Architecture](Architecture).
+2. **Try different profile/layer combinations** — profiles and layers are just TOML, nothing stops you from forking one.
+3. **Learn the keybindings** — see [Keybindings](Keybindings) for the complete reference.
+4. **Explore Settings** (<kbd>Super</kbd>+<kbd>I</kbd>) — every category is worth a look, especially Personalization and Bar.
+5. **Contribute** — see [Contributing](Contributing) and [Development Guide](Development-Guide).
 
 ## Troubleshooting
 
-If you encounter issues:
+If something doesn't work:
 
-1. Check the [Troubleshooting](Troubleshooting) page for common solutions
-2. Review installation logs in `install.log`
-3. Run with `--dry-run` first to see what would be installed
-4. Report issues on the [GitHub repository](https://github.com/T-Crypt/Noctis-Hypr/issues)
-
-Welcome to Noctis-Hypr - enjoy your customized Hyprland experience!
+1. Check [Troubleshooting](Troubleshooting) for common issues.
+2. Review `install.log` at the repo root.
+3. Run `./install.sh --dry-run` to see the plan without changing anything.
+4. Run `aphotic doctor` for a live dependency/config-drift check.
+5. Open an issue on [GitHub](https://github.com/T-Crypt/Aphotic-Hypr/issues).

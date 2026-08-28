@@ -1,11 +1,15 @@
 # Installation Guide
 
-This page covers how to install and set up Noctis-Hypr on your system.
+This page covers how to install and set up Aphotic on your system.
 
 ## Prerequisites
 
-- Arch Linux or a derivative (Noctis-Hypr is designed specifically for Arch/AUR)
+> [!IMPORTANT]
+> Aphotic assumes an Arch/AUR base. It hasn't been tested on other distros and no distro branching is planned.
+
+- Arch Linux or a derivative
 - Hyprland installed and working
+- An AUR helper (`yay` or `paru`) for AUR packages the profile/layers pull in
 - Internet connection for package installation
 
 ## Installation Steps
@@ -13,8 +17,7 @@ This page covers how to install and set up Noctis-Hypr on your system.
 ### Clone the Repository
 
 ```bash
-git clone https://github.com/T-Crypt/Noctis-Hypr.git
-cd Noctis-Hypr
+git clone https://github.com/T-Crypt/Aphotic-Hypr && cd Aphotic-Hypr
 chmod +x install.sh
 ```
 
@@ -24,69 +27,94 @@ chmod +x install.sh
 ```bash
 ./install.sh
 ```
-This launches a wizard that will guide you through:
+This launches a short wizard that guides you through:
 1. Selecting a base profile (`minimal` or `full`)
-2. Choosing optional layers (`gaming`, `dev`, `ai`)  
+2. Choosing optional layers (`gaming`, `dev`, `ai`, `exploit` and its sublayers)
 3. Selecting a theme
+4. Whether to install the optional Aphotic Assistant (NVIDIA only)
+5. Whether to fetch the larger community wallpaper pool (defaults to no)
+
+Your choices are written to `aphotic.toml` at the repo root, which becomes the source of truth for every re-run after that.
 
 #### Automated Installation
 ```bash
-# Install with specific profile and layers
+# Install with specific profile and layers, skipping the prompts
 ./install.sh --profile full --with gaming,dev
 
-# Dry run to see what would be installed
+# Dry run to see the full resolved plan without installing anything
 ./install.sh --profile full --with gaming,dev --dry-run
 
-# Skip backup (not recommended)
+# Skip the pre-install backup (not recommended)
 ./install.sh --profile full --with gaming,dev --no-backup
 ```
 
+> [!NOTE]
+> `--dry-run` is checked before anything else runs — no `sudo` prompt, no package installs, no filesystem writes happen ahead of it.
+
+### Installing an `exploit` layer non-interactively
+
+Any `exploit`/`exploit-*` layer needs an authorized-use disclaimer accepted before it installs. Interactively this is a typed confirmation prompt; in a scripted/CI install (stdin isn't a TTY) you must pass `--accept-exploit-disclaimer` alongside `--with`, or the install fails. See [Security](Security) for what the disclaimer actually says and why it exists.
+
+```bash
+./install.sh --profile full --with exploit-recon,exploit-web --accept-exploit-disclaimer
+```
+
+Most `exploit-*` sublayers also enable the BlackArch repo, which is less stable than Arch's official repos — the installer warns and asks for explicit confirmation before touching `/etc/pacman.conf` (interactively) or proceeds under the same disclaimer flag (scripted).
+
 ## Configuration File
 
-After installation, Noctis-Hypr creates a `noctis.toml` file that stores your configuration choices. This file becomes the source of truth for all future installations and updates.
+After installation, Aphotic writes `aphotic.toml` at the repo root — your resolved profile, layers, and theme. A re-run of `install.sh` detects this file and offers to reuse it instead of repeating the wizard.
 
 ## Updating
 
-To update to the latest version:
-
 ```bash
-cd Noctis-Hypr
+cd Aphotic-Hypr
 git pull
 ./install.sh
 ```
 
-The installer will detect your existing configuration and re-resolve it against upstream changes, creating a new backup before applying any modifications.
+Aphotic detects your saved `aphotic.toml` and re-resolves your profile/layers against any changes upstream, snapshotting your current configs first exactly as a fresh install would. The same `aphotic update` CLI command does the `git pull` + re-deploy for you from anywhere, once installed.
 
 ## Uninstalling
-
-If you want to remove Noctis-Hypr and restore your previous configuration:
 
 ```bash
 ./uninstall.sh
 ```
 
-This will restore your most recent backup. If you also want to remove installed packages:
+This restores your most recent backup — no manual archaeology through your backup directory. If you also want to remove the packages your profile installed:
 
 ```bash
 ./uninstall.sh --purge-packages
 ```
 
+Package removal happens behind its own separate confirmation.
+
 ## Command-Line Flags
 
 | Flag | Effect |
 |---|---|
-| `--profile <minimal\|full>` | Selects the base package set |
-| `--with <layer,layer,...>` | Comma-separated layers to merge in: `gaming`, `dev`, `ai` |
-| `--theme <name>` | Pre-selects a theme |
-| `--dry-run` | Prints the full resolved install plan and exits |
-| `--no-backup` | Skips the pre-install config snapshot |
-| `--keep-backups <N>` | How many timestamped backups to retain before pruning |
-| `-h`, `--help` | Full flag reference |
+| `--profile <minimal\|full>` | Selects the base package set. Skips the profile prompt. |
+| `--with <layer,layer,...>` | Comma-separated layers to merge in: `gaming`, `dev`, `ai`, `exploit` (a convenience bundle of `exploit-recon`+`exploit-web`+`exploit-network`), or any individual `exploit-*` sublayer (`exploit-recon`, `exploit-web`, `exploit-network`, `exploit-passwords`, `exploit-wordlists`, `exploit-reversing`, `exploit-forensics`, `exploit-reporting`). Skips the layer prompts. |
+| `--accept-exploit-disclaimer` | Required alongside `--with` in non-interactive/scripted installs when any `exploit`/`exploit-*` layer is selected. |
+| `--theme <name>` | Pre-selects a theme. Skips the theme prompt. |
+| `--with-assistant` | Installs the Aphotic Assistant (local chatbot, needs an NVIDIA GPU; implies the `ai` layer). |
+| `--no-assistant` | Skips the Aphotic Assistant, doesn't ask. |
+| `--dry-run` | Prints the full resolved install plan and exits — nothing is installed, backed up, or written. |
+| `--no-backup` | Skips the pre-install config snapshot. Off by default; use with intent. |
+| `--keep-backups <N>` | How many timestamped backups to retain before pruning. Defaults to 5. |
+| `-h`, `--help` | Full flag reference. |
+| `-v`, `--version` | Print the installed Aphotic version. |
+
+Custom apps live in `profiles/custom_apps.lst` and are folded into the resolved package list automatically — no separate prompt needed.
 
 ## Backup System
 
-Noctis-Hypr implements a safe backup system:
-- Every installation creates a timestamped backup of your current configuration
-- Backups are stored in `~/.config-backup/`
-- The installer detects and reuses existing configurations to avoid repeated prompts
-- Uninstalling restores the most recent backup automatically
+Aphotic snapshots your existing configs before making any changes:
+- Every installation (and every `aphotic update`) creates a timestamped backup of your current configuration before touching anything.
+- Backups live under `~/.local/state/aphotic/backups/` — manage them directly with `aphotic backup list`, `aphotic backup revert <id>`, `aphotic backup create [--label <name>]`, or `aphotic backup clean [--keep N]`.
+- The installer detects and reuses your existing `aphotic.toml` to avoid repeated prompts on a re-run.
+- `./uninstall.sh` restores the most recent backup automatically.
+
+## Next Steps
+
+Once installed, see [Getting Started](Getting-Started) for a walkthrough of what to try first, or [Keybindings](Keybindings) for the full shortcut reference.

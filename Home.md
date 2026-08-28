@@ -1,35 +1,56 @@
-# Noctis-Hypr Wiki
+# Aphotic-Hypr Wiki
 
-Welcome to the official documentation for Noctis-Hypr — a modern, declarative Hyprland setup that supports multiple identities (developer, gaming, AI) in one flexible configuration.
+Welcome to the documentation for **Aphotic** — a Hyprland setup built for four identities at once: developer environment, gaming rig, AI-assisted workflow, and security research box, without losing the minimalist bones it started from.
 
-## What is Noctis-Hypr?
+> Aphotic was previously known as **Noctis-Hypr**. If you see "Noctis" anywhere in an older link, issue, or local clone, it refers to this same project.
 
-Noctis-Hypr is a sophisticated Hyprland dotfiles collection built for three distinct identities at once:
-- Developer environment
-- Gaming rig  
-- AI-assisted workflow
+## What is Aphotic?
 
-It provides a minimalist foundation that can be customized and extended through profiles and layers without losing its core design principles.
+Aphotic is a declarative Hyprland dotfiles collection. Instead of one fixed setup, you pick a **base profile** (`minimal` or `full`) and layer on any combination of **layers** (`gaming`, `dev`, `ai`, `exploit` and its sublayers) — all resolved from plain TOML data, not hardcoded install-script logic.
+
+The visible layer is a single hand-vendored [Quickshell](https://quickshell.org) shell that fully replaces Waybar, Mako, Swaylock, and Rofi: one bar (in four swappable styles), one launcher, real notifications, a Command Center dashboard, a full-screen Settings control center, and an always-ready AI chat popout — all reskinned live from whatever wallpaper is active, no rebuild or relogin required.
 
 ## Quick Links
 
-- [Installation Guide](Installation)
-- [Profiles & Layers](Profiles-and-Layers)
-- [Architecture](Architecture)
-- [Theming](Theming)
-- [Keybindings](Keybindings)
-- [Troubleshooting](Troubleshooting)
+- [Getting Started](Getting-Started) — install and take your first steps
+- [Installation Guide](Installation) — full flag reference, updating, uninstalling
+- [Profiles & Layers](Profiles-and-Layers) — what each base profile and layer actually installs
+- [Supported Features](Supported-Features) — the full feature list
+- [Architecture](Architecture) — how the repo is laid out
+- [Theming](Theming) — how wallpaper-driven color generation works
+- [Keybindings](Keybindings) — every default shortcut
+- [FAQ](FAQ) / [FAQ Technical](FAQ-Technical) — common questions
+- [Troubleshooting](Troubleshooting) — when something doesn't work
+- [Compatibility](Compatibility) — what Aphotic does and doesn't support
+- [Security](Security) — the `exploit` layer, disclaimers, and what's collected (nothing)
+- [Development Guide](Development-Guide) / [Contributing](Contributing) — working on Aphotic itself
+- [Design Principles](Design-Principles) — the philosophy behind the decisions
+- [Examples](Examples) / [Advanced Usage](Advanced-Usage) — real configurations and workflows
+- [Release Notes](Release-Notes) / [Changelog](Changelog) — what shipped when
+- [Project Status](Project-Status) — where things stand right now
+- [Resources](Resources) / [Support](Support) — links and where to get help
 
-## Features
+## The four identities
 
-- **Declarative Configuration**: Package sets are defined as data (TOML files) rather than hardcoded bash arrays
-- **Composable System**: Combine base profiles with optional layers for custom setups
-- **Safe Installation**: Every install is snapshotted to a backup before changes
-- **Reversible**: Easy uninstallation that restores your previous configuration
-- **Multi-Identity Support**: Switch between developer, gaming, and AI workflows seamlessly
+- **Developer** — the `dev` layer (Neovim, tmux, fzf, ripgrep, fd, lazygit), the launcher's `@` project-switcher mode, VS Code with live wallust theming.
+- **Gaming** — the `gaming` layer (GameMode, MangoHud, Steam).
+- **AI-assisted workflow** — the `ai` layer (Ollama, [llmfit](https://github.com/AlexsJones/llmfit) hardware-aware model recommendations), the Command Center's AI Chat tab and the standalone Intelligence quick-chat popout, both talking to Claude/Ollama/Gemini/ChatGPT behind one interface, plus an optional local Aphotic Assistant on NVIDIA hardware.
+- **Security research** — the `exploit` layer and its focused sublayers (recon, web, network, passwords, wordlists, reversing, forensics, reporting), gated behind an explicit authorized-use disclaimer. See [Security](Security).
 
-## Getting Started
+## Core design ideas
 
-1. Clone the repository
-2. Run `./install.sh` 
-3. Follow the wizard or use command-line flags for automated setup
+- **Declarative, not hardcoded.** Package sets live as data (`profiles/*.toml`), merged at install time — not bash arrays buried in `install.sh`.
+- **Composable, not monolithic.** One base profile plus any number of layers, deduplicated automatically.
+- **Safe to run twice.** Every install snapshots your existing configs first; your resolved choices are written to `aphotic.toml` so a re-run doesn't re-ask the same questions.
+- **Honest about what it will do.** `--dry-run` prints the entire plan and touches nothing.
+- **Reversible.** `./uninstall.sh` restores your most recent backup.
+
+## Getting started
+
+```bash
+git clone https://github.com/T-Crypt/Aphotic-Hypr && cd Aphotic-Hypr
+chmod +x install.sh
+./install.sh
+```
+
+Running with no flags launches a short interactive wizard. See [Getting Started](Getting-Started) for what happens next, or [Installation](Installation) for the full flag reference if you'd rather skip the prompts.

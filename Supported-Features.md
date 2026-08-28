@@ -1,202 +1,172 @@
 # Supported Features
 
-This page details all the features and capabilities supported by Noctis-Hypr.
+Everything below is real and shipped — not a roadmap. See [Project Status](Project-Status) for what's still open.
 
-## Core Desktop Environment
+## Window Management (Hyprland)
 
-### Window Management
-- **Hyprland** - Modern, dynamic tiling window manager
-- **Workspace Management** - 10 workspaces with switching and moving capabilities
-- **Window Focus** - Directional focus navigation (arrow keys)
-- **Window Movement** - Drag to move windows (`SUPER+LMB` drag)
-- **Window Resizing** - Drag to resize windows (`SUPER+RMB` drag)
-- **Floating Windows** - Toggle floating mode (`SUPER+V`)
-- **Pseudo-tiling** - Toggle pseudo-tiling mode (`SUPER+P`)  
-- **Fullscreen** - Toggle fullscreen mode (`SUPER+Shift+F`)
-- **Grouping** - Group windows together (`SUPER+G`)
+- Dynamic tiling with directional focus (<kbd>Super</kbd>+arrows), floating (<kbd>Super</kbd>+<kbd>V</kbd>), pseudo-tiling (<kbd>Super</kbd>+<kbd>P</kbd>), fullscreen (<kbd>Super</kbd>+<kbd>Shift</kbd>+<kbd>F</kbd>), pinning (<kbd>Super</kbd>+<kbd>Ctrl</kbd>+<kbd>F</kbd>), and grouping (<kbd>Super</kbd>+<kbd>G</kbd>).
+- 10 workspaces, switch/move with <kbd>Super</kbd>+<kbd>0-9</kbd> / <kbd>Super</kbd>+<kbd>Shift</kbd>+<kbd>0-9</kbd>, scroll to cycle, jump-to-empty.
+- Special (scratchpad) workspace cycling.
+- Move/resize via <kbd>Super</kbd>+drag.
 
-### Bar and UI Components
-- **Quickshell Bar** - Left-side vertical bar with workspaces, active window, tray, clock, status icons
-- **Bar Popouts** - Hover any status icon for real detail panels (volume slider, Wi-Fi list, battery info, etc.)
-- **Launcher** - Unified search interface with multiple modes:
-  - Applications (`SUPER+A` or `SUPER+SPACE`)
-  - Clipboard history (`>` prefix)
-  - Emoji picker (`:` prefix) 
-  - Window switching (`/` prefix)
-  - Wallpaper selection (`~` prefix)
-- **Notifications** - Mako-style popups in top-right corner
-- **OSD** - Volume/mic/brightness popups on change
-- **Lock Screen** - Real PAM authentication via `swaylock`
-- **Power Menu** - Lock, suspend, log out, hibernate, reboot, shut down (`SUPER+BACKSPACE` or `SUPER+M`)
-- **Dashboard** - Clock, calendar, now-playing media (`qs -c noctis ipc call dashboard toggle`)
+Full reference: [Keybindings](Keybindings).
 
-## System Integration
+## The Quickshell Shell
 
-### Audio and Media
-- **Audio Control** - Volume up/down/mute with multimedia keys
-- **Microphone Mute** - Toggle microphone mute (`XF86AudioMicMute`)
-- **Audio Visualizer** - Cava integration for audio visualization  
-- **Media Players** - Integration with playerctl for media control
-- **Brightness Control** - Monitor brightness adjustment (`XF86MonBrightnessUp/Down`)
+A single hand-vendored [Quickshell](https://quickshell.org) shell — not an installed dependency, the QML is checked into the repo — fully replaces Waybar, Mako, Swaylock, and Rofi.
 
-### File Management
-- **File Manager** - Thunar with archive/GVFS plugins
-- **Screenshot Tool** - Region select via `grim`/`slurp`/`swappy`
-- **Screenshot Picker** - Quickshell drag-select with client snapping and freeze preview
-- **Clipboard History** - Cliphist integration for clipboard history
+### Bar (four swappable styles)
 
-### Network and System
-- **Bluetooth Support** - Full Bluetooth integration with blueman
-- **Network Management** - Network Manager Applet for WiFi connections
-- **System Tray** - Integration with system tray icons
-- **Power Management** - Suspend, hibernate, and shutdown controls
+- **Full** — the original bar, dockable to any edge, pill or square background, real hover popouts on every status icon.
+- **Dock** — a floating macOS-inspired app dock with pinned + running apps and hover-scale magnification.
+- **Taskbar** — a Windows-style grouped task list with a start button.
+- **Minimal** — an Omarchy-style single-accent-color icon strip.
 
-## Profiles and Layers
+Switch live from Settings → Bar (with real live-scaled previews), `aphotic bar style <full|dock|taskbar|minimal>`, or cycle with <kbd>Super</kbd>+<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>B</kbd>.
 
-### Base Profiles
-- **Minimal Profile**: Essential packages only (Hyprland, Quickshell, Kitty, awww, Rofi)
-- **Full Profile**: Complete Noctis experience with theming, shell tooling, media, file management, etc.
+**Bar popouts** — hover any status icon, the tray, or the active window pill for a real detail panel: volume, Wi-Fi, Bluetooth, VPN, battery/power profile, agent sessions, host info, Pomodoro, window title, keyboard layout, lock state, live resource meter.
 
-### Optional Layers  
-- **Gaming Layer**: GameMode, MangoHud (both with 32-bit variants), Steam
-- **Dev Layer**: Neovim, tmux, fzf, ripgrep, fd, lazygit
-- **AI Layer**: Ollama (local AI backend)
+### Launcher
 
-### Custom Apps
-- **Flexible App Management** - Add custom applications via `profiles/custom_apps.lst`
-- **Automatic Integration** - Custom apps included in resolved package list automatically
+One search box (<kbd>Super</kbd>+<kbd>A</kbd> or <kbd>Super</kbd>+<kbd>Space</kbd>), mode switched by a prefix character:
 
-## Theming System
+| Prefix | Mode |
+|:--:|---|
+| *(none)* | Search & launch installed apps, sorted by actual usage |
+| `>` | Clipboard history (`cliphist`, with pinning) |
+| `:` | Emoji picker |
+| `/` | Switch to an open window |
+| `~` | Change wallpaper |
+| `@` | Jump to a project — opens a terminal running `claude` plus an editor |
 
-### Color Generation
-- **Wallpaper-driven Colors** - Generate color palettes from wallpapers using wallust engine
-- **Multiple Schemes** - Support for various color schemes (wallust backends and matugen variants)
-- **Theme Integration** - Consistent theming across all supported applications
+### Notifications, OSD, Lock, Session
 
-### Supported Applications
-- **Rofi** - Theme integration
-- **Kitty Terminal** - Color scheme support  
-- **Quickshell Components** - Bar, launcher, notifications, OSD, lock, session menu, dashboard
-- **Cava Audio Visualizer** - Audio visualization themes
-- **Firefox** - Requires Pywalfox extension for theme integration
-- **VS Code** - Theme support
-- **GTK** - In progress (partial support)
+- **Notifications** — real popup toasts, top-right, with a full history view. <kbd>Super</kbd>+<kbd>N</kbd> toggles history, <kbd>Super</kbd>+<kbd>Shift</kbd>+<kbd>N</kbd> clears everything.
+- **OSD** — volume/mic/brightness popups on change, configurable enable flags and hide-delay.
+- **Lock screen** — a real `ext-session-lock-v1` surface with real PAM auth (<kbd>Super</kbd>+<kbd>L</kbd>).
+- **Session/power menu** — lock, suspend, log out, hibernate, reboot, shut down (<kbd>Super</kbd>+<kbd>Backspace</kbd>).
 
-### Theme Management CLI
-- **Theme Listing** - `noctis theme list` 
-- **Theme Setting** - `noctis theme set <theme-name>`
-- **Theme Cycling** - `noctis theme next`, `noctis theme prev`
-- **Scheme Management** - `noctis scheme set -n <scheme-name>`
-- **Wallpaper Control** - `noctis wallpaper -f <path>`, `--random`
+### Command Center (Dashboard)
+
+<kbd>Super</kbd>+<kbd>D</kbd> opens a tabbed overlay:
+
+- **Dashboard** — clock, calendar, now-playing media, a Pomodoro card, Wi-Fi/Bluetooth/DND quick toggles, a live weather card.
+- **Performance** — live CPU/GPU/memory/storage/network cards.
+- **Workspaces** — a numbered grid, click to jump.
+- **Wallpapers** — cycle/pick within the active theme live, without opening Settings.
+- **AI Chat** — see below.
+
+### Settings (Control Center)
+
+<kbd>Super</kbd>+<kbd>I</kbd> opens a full-screen panel with a searchable category rail:
+
+| Category | Covers |
+|---|---|
+| Appearance | Theme grid, wallpaper picker (active theme + browse-all), slideshow |
+| Theme Creator | Build a static custom theme with a full palette editor |
+| Personalization | Accent color, cursor theme + size, icon theme, per-status-icon color overrides |
+| Bar | Style picker (live previews), position, density, per-style options |
+| Displays | Live per-monitor info (read-only — live resolution/scale editing isn't wired up yet) |
+| Clock / Date | 12/24-hour format, desktop clock, weather location + units |
+| OSD / Notifications | Show/hide, sliders, timeouts |
+| AI | Active provider, Ollama host/model manager, API keys, Hardware Advisor, Assistant status |
+| Power & Security | Power profile switcher, idle/lock/suspend timeouts, lockout info |
+| Network | VPN config path, auto-connect, live status/connect |
+| Workspace Profiles | Named, one-key launch groups |
+| Plugins | Installed list + a live-filterable **Browse available** list |
+| System | Live `aphotic doctor` output, Overview, Hardware, on-demand package check |
+| About | Version, repo link, wallpaper credits |
+
+### Intelligence
+
+<kbd>Super</kbd>+<kbd>Shift</kbd>+<kbd>A</kbd> opens a right-docked quick-chat popout, distinct from the Command Center's AI Chat tab — persisted, independently switchable session history that survives a shell restart, its own per-session provider/model.
+
+### AI Chat
+
+Both AI Chat (in the Command Center) and Intelligence share the same backend and talk to four providers behind one interface:
+
+- **Claude** (via the `claude` CLI), **Ollama** (local/LAN, no key needed), **Gemini**, **ChatGPT** — each shows a clear inline message if unconfigured instead of failing silently.
+- **Ollama model manager** (Settings → AI) — live/idle status, VRAM usage, one-click set-active/delete/pull.
+- **Aphotic Assistant** (opt-in, NVIDIA only) — a local chatbot with a fixed persona, installed via `install.sh --with-assistant`. Shows up as a fifth provider once installed.
+- **Agent module** (bar icon) — tracks Claude Code/Codex/Ollama CLI sessions: left-click for usage/loaded-models, right-click launches the provider in a new terminal, middle-click cycles providers.
+
+### Other bar icons
+
+- **Host info** — click to copy your LAN IP, hover for hostname + IP.
+- **Pomodoro timer** — 25/5 cycle, click to start/pause, auto-engages Do Not Disturb during focus.
+- **VPN** — status for NetworkManager-managed VPN connections.
+- **Do Not Disturb** — <kbd>Super</kbd>+<kbd>Shift</kbd>+<kbd>D</kbd>.
+
+### Screen capture
+
+- <kbd>Super</kbd>+<kbd>S</kbd> — plain `grim`/`slurp`/`swappy` region select.
+- <kbd>Super</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd> (and variants) — the real Quickshell picker: drag-select with live client-window snapping and a freeze-mode preview.
+- <kbd>Super</kbd>+<kbd>Shift</kbd>+<kbd>C</kbd> — eyedropper, click a pixel to copy its hex color.
+
+## Plugin System
+
+A real plugin mechanism — a plugin is a directory with a `plugin.toml` manifest and one or more hook scripts, distributed from a separate [`aphotic-plugins`](https://github.com/T-Crypt/aphotic-plugins) repo.
+
+- **Hooks**: `on_theme_change` fires on every theme apply with the resolved palette as JSON; `on_project_open`/`on_workspace_launch` fire for plugins that declare interest. All fire-and-forget, backgrounded, 5-second timeout.
+- **Categories**: dev, security, mobile, ai, theming, productivity — security-category plugins stay untrusted (and unfetched) until explicitly opted into.
+- CLI: `aphotic plugin list [--remote] [--json]`, `install <name> [--link]`, `enable|disable <name>`, `remove <name>`.
+- First real plugin: **OpenRGB Sync**, sets RGB lighting to the theme's accent color.
+
+See [`docs/PLUGIN_SYSTEM.md`](https://github.com/T-Crypt/Aphotic-Hypr/blob/main/docs/PLUGIN_SYSTEM.md) in the main repo for the full design.
+
+## Theming
+
+Wallpaper-driven color generation via `wallust`, applied live across Kitty, Quickshell (the entire shell), Cava, Firefox (needs the Pywalfox extension), VS Code (needs the Wal Theme extension), and GTK.
+
+```bash
+aphotic theme list              # 8 built-in themes
+aphotic theme set <name>
+aphotic theme next / prev       # or Super+./,
+aphotic wallpaper --next        # real ordered cycle through the theme's wallpapers
+aphotic wallpaper --random      # random pick instead
+aphotic wallpaper -f <path>     # a specific file
+aphotic wallpaper --fetch-extra [theme] [-y]  # the larger community wallpaper pool
+```
+
+The 8 built-in themes: Gruvbox, Nordic, Rosé Pine, Tokyo Night, Catppuccin Latte, Lofi, HackTheBox, Windows 11. Each ships its own curated wallpaper set, matching Papirus folder-icon accent, and (for Latte) a light-mode variant. See [Theming](Theming) for the full pipeline.
 
 ## Terminal Games
 
-### Available Games
-- **Hangman** - Classic word-guessing game
-- **Snake** - Control a snake to eat food and grow longer  
-- **Number Guessing** - Try to guess a randomly generated number
-
-### Game Access
 ```bash
-noctis play hangman
-noctis play snake
-noctis play guess
+aphotic play snake    # board sizes to your actual terminal, speeds up with score
+aphotic play hangman  # word-guessing, tracks a win/loss record
+aphotic play guess    # number guessing, tracks your best (fewest) attempts
 ```
 
-## Command-Line Interface
+All three persist their stats to `~/.local/state/aphotic/game-scores.json`.
 
-### Noctis CLI Commands
-- **Theme Management** - `noctis theme list`, `set`, `next`, `prev`
-- **Wallpaper Control** - `noctis wallpaper -f <path>`, `--random`  
-- **Scheme Management** - `noctis scheme set -n <scheme-name>`
-- **Shell Control** - `noctis shell <ipc-call>` for Quickshell module access
-- **Backup Management** - `noctis backup list`, `restore`
-- **System Diagnostics** - `noctis doctor` (planned)
+## `aphotic` CLI
 
-## Installation Features
+Run `aphotic --help` for the full, always-current list — commands are auto-discovered, so this list can't drift silently. Highlights:
 
-### Safe Installation
-- **Pre-install Backups** - Automatic snapshotting of current configs before changes
-- **Re-usage Detection** - Detects and reuses existing configurations to avoid repeated prompts  
-- **Dry-run Mode** - `--dry-run` prints full install plan without making changes
-- **Reversible Uninstall** - `./uninstall.sh` restores most recent backup
+- **Core**: `agent`, `doctor`, `reload`, `shell`
+- **Config**: `bar`, `config`, `plugin`, `scheme`, `sddm`, `theme`, `vpn`, `wallpaper`
+- **Lifecycle**: `backup`, `report`, `restore`, `update`
+- **AI**: `ai`
+- **Build**: `iso`
+- **Fun**: `play`
 
-### Configuration Management
-- **Declarative Configuration** - Package sets defined as data (TOML files)
-- **Composable System** - Combine profiles and layers freely without conflicts
-- **Source of Truth** - `noctis.toml` file stores resolved configuration choices
-- **Update Handling** - Detects and re-resolves against upstream changes
+## Profiles & Layers
 
-## Development Tools
+See [Profiles & Layers](Profiles-and-Layers) for the full breakdown. In short: a **profile** (`minimal` or `full`) is the base package set; a **layer** (`gaming`, `dev`, `ai`, `exploit` and its sublayers) is an optional add-on merged on top. Custom apps go in `profiles/custom_apps.lst`.
 
-### Included Tools
-- **ZSH Shell** - With Powerlevel10k theme and oh-my-zsh framework
-- **Starship Prompt** - Modern shell prompt with rich information
-- **Development Packages** - Neovim, tmux, fzf, ripgrep, fd, lazygit
-- **File Management** - Thunar with archive plugins and GVFS support
+## Installation Safety
 
-### AI Integration
-- **Ollama Backend** - Local AI model execution
-- **Workflow Integration** - Planned for future releases  
-- **CLI Access** - Command-line access to local AI tools
-
-## System Architecture
-
-### Core Components
-- **Declarative Package Resolution** - TOML-based configuration merging
-- **Backup System** - Timestamped backups in `~/.config-backup/`
-- **Configuration Structure** - Mirror of actual installation with resolution logic  
-- **Protected Customization** - `custom.lua` never overwritten by installer
-
-### File Organization
-```
-Configs/
-├── quickshell/noctis/     # Quickshell components
-│   ├── config/            # Configuration files
-│   ├── services/          # System integration services  
-│   ├── components/        # UI primitives
-│   └── modules/           # Individual modules (bar, launcher, etc.)
-├── hypr/                  # Hyprland configuration
-└── .local/                # Local binaries and libraries
-
-profiles/                  # Package definitions
-├── base/                  # Base profiles
-├── layers/                # Optional layers
-└── custom_apps.lst        # Custom applications
-
-themes/                    # Theme presets
-```
-
-## Performance Features
-
-### Optimized System
-- **Lightweight Core** - Minimal system footprint with `minimal` profile
-- **Modular Design** - Add only what you need
-- **Efficient Resource Usage** - Optimized for performance
-- **Safe Operations** - No destructive operations without confirmation
-
-## Security and Safety
-
-### Secure Installation
-- **Non-destructive** - Never removes existing system packages unless explicitly requested  
-- **Reversible** - Easy restoration of previous configurations
-- **Backup Protection** - Automatic snapshots before changes
-- **Safe Execution** - All installation steps are verified before execution
-
-### Privacy Considerations
-- **Local Processing** - No external data collection or transmission
-- **User Control** - Full control over what gets installed and configured
-- **No Tracking** - No telemetry or usage tracking included
+- **Declarative** — package sets are TOML data (`profiles/*.toml`), not bash arrays.
+- **Snapshotted** — every install/update backs up your current configs first (`~/.local/state/aphotic/backups/`, managed with `aphotic backup`).
+- **Dry-run** — `--dry-run` prints the entire plan and touches nothing.
+- **Reversible** — `./uninstall.sh` restores your most recent backup.
+- **No telemetry** — nothing here phones home.
 
 ## Compatibility
 
-### System Requirements
-- **Arch Linux** - Primary target distribution (AUR-based)
-- **Hyprland** - Required window manager
-- **AUR Helper** - Required for package installation
-- **Modern Hardware** - Supports recent hardware capabilities
+- Arch Linux / AUR-based distros only — no other distro is supported or planned.
+- Wayland-native throughout; requires Hyprland.
+- An AUR helper (`yay` or `paru`) for AUR-sourced packages.
 
-### Integration Points
-- **Wayland Compliant** - Full Wayland support
-- **XDG Compliance** - Follows XDG Base Directory specification
-- **Standard Desktop Environments** - Integrates with standard desktop components
+See [Compatibility](Compatibility) for the detailed breakdown.

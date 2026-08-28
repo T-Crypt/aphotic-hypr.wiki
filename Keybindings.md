@@ -1,44 +1,86 @@
 # Keybindings
 
-All keybindings in Noctis-Hypr are defined in `Configs/hypr/keybinds.lua` and organized by function group.
+All keybinds live in one place — [`Configs/hypr/keybinds.lua`](https://github.com/T-Crypt/Aphotic-Hypr/blob/main/Configs/hypr/keybinds.lua) — grouped exactly as below. Every `qs -c aphotic ipc call ...` target the shell exposes has a keybind; anything below not bound to a key is intentionally IPC-only (scriptable, but not meant to be memorized).
 
 ## Launcher
 
+See [Supported Features](Supported-Features) for what each prefix mode does inside the launcher.
+
 | Keys | Action |
 | :-- | :-- |
-| <kbd>Super</kbd> + <kbd>A</kbd> or <kbd>Super</kbd> + <kbd>Space</kbd> | Open the launcher (apps, clipboard, emoji, windows, wallpaper) |
+| <kbd>Super</kbd> + <kbd>A</kbd> or <kbd>Super</kbd> + <kbd>Space</kbd> | Open the launcher (apps, clipboard, emoji, windows, wallpaper, projects) |
 
 ## Apps & Tools
 
 | Keys | Action |
 | :-- | :-- |
-| <kbd>Super</kbd> + <kbd>T</kbd> | Launch Kitty terminal |
-| <kbd>Super</kbd> + <kbd>E</kbd> | Launch Thunar file manager |
+| <kbd>Super</kbd> + <kbd>T</kbd> | Launch Kitty |
+| <kbd>Super</kbd> + <kbd>E</kbd> | Launch Thunar |
 | <kbd>Super</kbd> + <kbd>C</kbd> | Launch VS Code |
 | <kbd>Super</kbd> + <kbd>F</kbd> | Launch Firefox |
-| <kbd>Super</kbd> + <kbd>S</kbd> | Screenshot — region select via `grim`/`slurp`/`swappy`. The Quickshell picker (drag-select with client snapping + freeze preview) is available via `qs -c noctis ipc call picker open` |
-| <kbd>Super</kbd> + <kbd>W</kbd> | Change wallpaper (random pick) — open the launcher and type `~` to pick a specific one instead |
+| <kbd>Super</kbd> + <kbd>S</kbd> | Screenshot — simple region select via `grim`/`slurp`/`swappy`, no extra frills |
+| <kbd>Super</kbd> + <kbd>W</kbd> | Change wallpaper (random pick within the active theme) |
+| <kbd>Super</kbd> + <kbd>Ctrl</kbd> + <kbd>W</kbd> | Open the launcher's wallpaper picker directly |
+| <kbd>Super</kbd> + <kbd>,</kbd> / <kbd>Super</kbd> + <kbd>.</kbd> | Cycle to the previous/next theme (`aphotic theme prev`/`next`) |
+| <kbd>Super</kbd> + <kbd>B</kbd> | Restart the Quickshell daemon (`aphotic-shell.service`) |
 
-## Shell (Quickshell)
+## Quickshell Surfaces
 
 | Keys | Action |
 | :-- | :-- |
+| <kbd>Super</kbd> + <kbd>D</kbd> | Command Center (tabbed dashboard overlay) |
+| <kbd>Super</kbd> + <kbd>I</kbd> | Settings Control Center |
+| <kbd>Super</kbd> + <kbd>Shift</kbd> + <kbd>A</kbd> | Intelligence quick-chat popout |
+| <kbd>Super</kbd> + <kbd>N</kbd> | Toggle notification center |
+| <kbd>Super</kbd> + <kbd>Shift</kbd> + <kbd>N</kbd> | Clear all notifications |
+| <kbd>Super</kbd> + <kbd>Shift</kbd> + <kbd>D</kbd> | Toggle Do Not Disturb |
+| <kbd>Super</kbd> + <kbd>Y</kbd> | AUR/official package search + install (Arch-only; no-ops if neither `yay` nor `paru` is on PATH) |
 | <kbd>Super</kbd> + <kbd>L</kbd> | Lock screen |
 | <kbd>Super</kbd> + <kbd>Backspace</kbd> | Session / power menu — lock, suspend, log out, hibernate, reboot, shut down |
 | <kbd>Super</kbd> + <kbd>M</kbd> | `wlogout` (fallback power menu) |
-| <kbd>Super</kbd> + <kbd>B</kbd> | Restart Quickshell |
+| <kbd>Super</kbd> + <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>B</kbd> | Cycle bar style (Full → Dock → Taskbar → Minimal) |
+
+## Screen Capture
+
+The real Quickshell picker (drag-select with live client-window snapping and a freeze-mode preview), distinct from the plain <kbd>Super</kbd>+<kbd>S</kbd> script above.
+
+| Keys | Action |
+| :-- | :-- |
+| <kbd>Super</kbd> + <kbd>Shift</kbd> + <kbd>S</kbd> | Open the picker |
+| <kbd>Super</kbd> + <kbd>Ctrl</kbd> + <kbd>S</kbd> | Open the picker in freeze-mode (screen freezes first, then select) |
+| <kbd>Super</kbd> + <kbd>Alt</kbd> + <kbd>S</kbd> | Open the picker, copy to clipboard only (no file saved) |
+| <kbd>Super</kbd> + <kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>S</kbd> | Freeze-mode + clipboard-only combined |
+| <kbd>Super</kbd> + <kbd>Shift</kbd> + <kbd>C</kbd> | Eyedropper — click a pixel to copy its hex color to the clipboard |
+
+## Media, Audio & Brightness
+
+| Keys | Action |
+| :-- | :-- |
+| <kbd>XF86AudioPlay</kbd> / <kbd>XF86AudioPause</kbd> | Play/pause the active MPRIS player |
+| <kbd>XF86AudioNext</kbd> / <kbd>XF86AudioPrev</kbd> | Next/previous track |
+| <kbd>Super</kbd> + <kbd>Ctrl</kbd> + <kbd>O</kbd> | Cycle audio output device |
+| <kbd>XF86AudioRaiseVolume</kbd> / <kbd>XF86AudioLowerVolume</kbd> | Volume up/down |
+| <kbd>XF86AudioMute</kbd> | Toggle mute |
+| <kbd>XF86AudioMicMute</kbd> | Toggle mic mute |
+| <kbd>XF86MonBrightnessUp</kbd> / <kbd>XF86MonBrightnessDown</kbd> | Brightness up/down |
 
 ## Windows & Layout
 
 | Keys | Action |
 | :-- | :-- |
-| <kbd>Super</kbd> + <kbd>Q</kbd> | Quit the focused window |
+| <kbd>Super</kbd> + <kbd>Q</kbd> | Close the focused window |
+| <kbd>Super</kbd> + <kbd>Alt</kbd> + <kbd>Q</kbd> | Force-kill the focused window |
 | <kbd>Super</kbd> + <kbd>V</kbd> | Toggle floating |
 | <kbd>Super</kbd> + <kbd>P</kbd> | Toggle pseudo-tiling |
+| <kbd>Super</kbd> + <kbd>Ctrl</kbd> + <kbd>F</kbd> | Toggle pin (keep window on every workspace) |
 | <kbd>Super</kbd> + <kbd>J</kbd> | Toggle split direction |
-| <kbd>Super</kbd> + <kbd>G</kbd> | Toggle group |
 | <kbd>Super</kbd> + <kbd>Shift</kbd> + <kbd>F</kbd> | Toggle fullscreen |
 | <kbd>Super</kbd> + <kbd>&larr;</kbd>/<kbd>&rarr;</kbd>/<kbd>&uarr;</kbd>/<kbd>&darr;</kbd> | Move focus between windows |
+| <kbd>Super</kbd> + <kbd>Shift</kbd> + <kbd>&larr;</kbd>/<kbd>&rarr;</kbd>/<kbd>&uarr;</kbd>/<kbd>&darr;</kbd> | Move (swap) the focused window in a direction |
+| <kbd>Alt</kbd> + <kbd>Tab</kbd> | Cycle to the next window |
+| <kbd>Alt</kbd> + <kbd>Shift</kbd> + <kbd>Tab</kbd> | Cycle to the previous window |
+| <kbd>Super</kbd> + <kbd>G</kbd> | Toggle group |
+| <kbd>Super</kbd> + <kbd>Ctrl</kbd> + <kbd>H</kbd> / <kbd>Super</kbd> + <kbd>Ctrl</kbd> + <kbd>L</kbd> | Cycle group tabs backward/forward |
 | <kbd>Super</kbd> + <kbd>LMB</kbd> drag | Move window |
 | <kbd>Super</kbd> + <kbd>RMB</kbd> drag | Resize window |
 
@@ -49,50 +91,30 @@ All keybindings in Noctis-Hypr are defined in `Configs/hypr/keybinds.lua` and or
 | <kbd>Super</kbd> + <kbd>0</kbd>–<kbd>9</kbd> | Switch to workspace |
 | <kbd>Super</kbd> + <kbd>Shift</kbd> + <kbd>0</kbd>–<kbd>9</kbd> | Move window to workspace |
 | <kbd>Super</kbd> + Scroll | Cycle workspaces |
+| <kbd>Super</kbd> + <kbd>Ctrl</kbd> + <kbd>&darr;</kbd> | Jump to the nearest empty workspace |
+| <kbd>Super</kbd> + <kbd>Ctrl</kbd> + <kbd>Tab</kbd> / <kbd>Super</kbd> + <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>Tab</kbd> | Cycle forward/backward through open special (scratchpad) workspaces |
 
-## Media & Brightness
-
-| Keys | Action |
-| :-- | :-- |
-| <kbd>XF86AudioRaiseVolume</kbd> / <kbd>XF86AudioLowerVolume</kbd> | Volume up/down |
-| <kbd>XF86AudioMute</kbd> | Toggle mute |
-| <kbd>XF86AudioMicMute</kbd> | Toggle mic mute |
-| <kbd>XF86MonBrightnessUp</kbd> / <kbd>XF86MonBrightnessDown</kbd> | Brightness up/down |
+> Special workspaces aren't created by a default keybind yet — cycling only does something once one exists (e.g. via `hyprctl dispatch movetoworkspace special:name`).
 
 ## Launcher Modes
 
-The launcher (`SUPER+A` or `SUPER+SPACE`) supports multiple modes through prefix characters:
+The launcher (<kbd>Super</kbd>+<kbd>A</kbd> or <kbd>Super</kbd>+<kbd>Space</kbd>) supports multiple modes through prefix characters, all inside the same search box:
 
 | Type | Mode | Backed by |
 |:--:|---|---|
-| *(nothing)* | Search & launch installed apps | Desktop entries |
-| `>` | Clipboard history | `cliphist` |
-| `:` | Emoji picker | `Configs/rofi/emoji.txt` |
+| *(nothing)* | Search & launch installed apps, sorted by how often you actually use them | Desktop entries + a per-app launch count |
+| `>` | Clipboard history (pin frequent snippets/commands so they survive `cliphist`'s rolling history) | `cliphist` |
+| `:` | Emoji picker | `Configs/quickshell/aphotic/data/emoji.txt` |
 | `/` | Switch to an open window | Hyprland's own window list |
 | `~` | Change wallpaper | Files in `~/.config/awww` |
+| `@` | Jump to a project — opens a terminal running `claude` plus an editor | Git repos under `~/Projects`/`~/repos` (or your configured project roots) |
 
 ## Customization
 
-Custom keybindings can be added by editing `~/.config/hypr/custom.lua`. This file is never overwritten by the installer, so you can safely add your own bindings without them being lost during updates.
+`~/.config/hypr/custom.lua` is never overwritten by the installer or `aphotic update` — put your own binds and other Hyprland tweaks there and they survive every re-run.
 
-## Quickshell Integration
+## Related
 
-The launcher and other Quickshell components integrate with the keybinding system:
-- Launcher modes provide quick access to different functions
-- All Quickshell modules (bar, notifications, OSD, lock, session menu) are accessible via keyboard shortcuts
-- The system supports both traditional and modern UI interactions
-
-## Tips for Keybinding Usage
-
-1. **Learn the basic navigation** - Master workspace switching and window movement before adding complex bindings
-2. **Use the launcher effectively** - The prefix modes make it easy to access clipboard history, emoji, windows, and wallpapers quickly
-3. **Customize sparingly** - Only add custom keybindings for frequently used actions
-4. **Test after updates** - New versions might change some default bindings
-
-## Common Workflow Shortcuts
-
-- `SUPER+A` - Access all applications, tools, and system functions  
-- `SUPER+T` - Quick terminal access
-- `SUPER+W` - Wallpaper cycling
-- `SUPER+L` - Lock screen (secure your session)
-- `SUPER+BACKSPACE` - System menu for power options
+- [Supported Features](Supported-Features) — what each bound action actually does
+- [Getting Started](Getting-Started) — a first walkthrough
+- [Advanced Usage](Advanced-Usage) — deeper workflows built on these binds
