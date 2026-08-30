@@ -22,7 +22,7 @@ A single hand-vendored [Quickshell](https://quickshell.org) shell — not an ins
 - **Taskbar** — a Windows-style grouped task list with a start button.
 - **Minimal** — an Omarchy-style single-accent-color icon strip.
 
-Switch live from Settings → Bar (with real live-scaled previews), `aphotic bar style <full|dock|taskbar|minimal>`, or cycle with <kbd>Super</kbd>+<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>B</kbd>.
+Switch live from Settings → Bar (with real live-scaled previews), `aphotic bar style <full|dock|taskbar|minimal>`, or cycle with <kbd>Super</kbd>+<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>B</kbd>. See [Bar Styles](Bar-Styles) for the full per-style option reference.
 
 **Bar popouts** — hover any status icon, the tray, or the active window pill for a real detail panel: volume, Wi-Fi, Bluetooth, VPN, battery/power profile, agent sessions, host info, Pomodoro, window title, keyboard layout, lock state, live resource meter.
 
@@ -159,7 +159,7 @@ See [Profiles & Layers](Profiles-and-Layers) for the full breakdown. In short: a
 ## Installation Safety
 
 - **Declarative** — package sets are TOML data (`profiles/*.toml`), not bash arrays.
-- **Snapshotted** — every install/update backs up your current configs first (`~/.local/state/aphotic/backups/`, managed with `aphotic backup`).
+- **Snapshotted** — every install/update backs up your current configs first (`~/.config-backup/`, restored automatically by `./uninstall.sh`); a separate `aphotic backup` CLI (`~/.local/state/aphotic/backups/`) covers manual, on-demand dotfile snapshots — see [Installation](Installation#backup-system).
 - **Dry-run** — `--dry-run` prints the entire plan and touches nothing.
 - **Reversible** — `./uninstall.sh` restores your most recent backup.
 - **No telemetry** — nothing here phones home.

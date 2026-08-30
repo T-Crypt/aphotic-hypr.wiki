@@ -1,245 +1,89 @@
 # Compatibility
 
-This page details the compatibility of Noctis-Hypr with various systems, environments, and software versions.
+What Aphotic-Hypr actually requires to run, and what it doesn't support.
 
-## Operating System Compatibility
+> Aphotic was previously known as **Noctis-Hypr**.
 
-### Primary Target: Arch Linux
+## Operating System
 
-Noctis-Hypr is designed specifically for Arch Linux and AUR-based distributions. It leverages Arch's package management system and AUR helpers extensively.
+### Arch Linux / AUR-based only
 
-### Secondary Support: Arch-based Distributions
+Aphotic assumes an Arch/AUR base and leans on that assumption throughout the installer — package resolution, the AUR helper detection, and the BlackArch integration for the [exploit layer](Security) all depend on it. It hasn't been tested on other distributions, and **no distro branching is planned.** See the README's [FAQ](https://github.com/T-Crypt/Aphotic-Hypr/blob/main/README.md#faq).
 
-While primarily tested on Arch Linux, Noctis-Hypr may work on Arch-based distributions such as:
-- Manjaro
-- Garuda Linux  
-- EndeavourOS
-- ArcoLinux
+Arch-based derivatives (Manjaro, EndeavourOS, and similar) may happen to work if their package/AUR layout matches upstream Arch closely enough, but they are not tested or officially supported — issues specific to a derivative distro are lower priority than issues on plain Arch.
 
-However, these are not officially supported and compatibility may vary based on package availability and system configuration.
+### Not supported
 
-### Unsupported Distributions
-
-Noctis-Hypr is **not** designed to work with:
-- Debian/Ubuntu-based systems
-- Red Hat/CentOS/Fedora distributions  
+- Debian/Ubuntu-based systems, Fedora/RHEL-based systems, or any non-AUR distribution
 - Windows or macOS
-- Any non-AUR Linux distributions
+- X11 sessions — Aphotic is Wayland-native throughout and requires Hyprland
 
-## Window Manager Compatibility
+## Window Manager
 
-### Hyprland Requirement
+Aphotic requires **Hyprland**. There's no fallback compositor and no plan to add one — the Quickshell shell, keybinds, and window-management features are all built directly against Hyprland's IPC and protocols.
 
-Noctis-Hypr requires **Hyprland** as its window manager. It is specifically designed to work with:
+## The Stack
 
-- **Hyprland 0.35+** (recommended)
-- **Hyprland 0.30+** (minimum supported version)
+These are the actual components Aphotic installs and configures, per the README's [Stack](https://github.com/T-Crypt/Aphotic-Hypr/blob/main/README.md#stack) section:
 
-### Version Compatibility Notes
+| Layer | Choice |
+|---|---|
+| Window Manager | [Hyprland](https://github.com/hyprwm/Hyprland) |
+| Shell (bar, launcher, notifications, OSD, lock, power menu, dashboard, screenshot picker) | [Quickshell](https://quickshell.org) — hand-vendored, fully custom QML |
+| Terminal | [Kitty](https://github.com/kovidgoyal/kitty) |
+| File Manager | [Thunar](https://github.com/xfce-mirror/thunar) |
+| Wallpaper Engine | [awww](https://codeberg.org/LGFae/awww) |
+| Terminal shell | [ZSH](https://sourceforge.net/projects/zsh/) or [Starship](https://github.com/starship/starship) |
+| Audio Visualizer | [Cava](https://github.com/karlstav/cava) |
 
-- **Latest Stable**: Recommended for best experience and feature support
-- **Previous Versions**: May work but some features might be missing or behave differently
-- **Development Versions**: Not officially supported, may cause instability
+**Waybar, Mako, Swaylock, and Rofi are retired** — the Quickshell shell (hand-vendored QML checked into the repo, not an installed dependency) replaces all four natively: the bar, notifications, the lock screen, and the launcher (app search, clipboard history, emoji picker, window switcher, wallpaper picker, and power menu — see [Supported Features](Supported-Features)). Neither profile installs Rofi, and nothing in the repo launches it. If you're coming from an older clone or a guide that references any of those four, treat it as stale.
 
-## Hardware Compatibility
+## Profiles
 
-### Minimum Requirements
+| Profile | What you get |
+|---|---|
+| `minimal` | Hyprland, Quickshell, Kitty, awww, plus the binaries the always-loaded Quickshell shell itself needs (wallust, grim/slurp/swappy, brightnessctl, swaylock-effects). |
+| `full` | Everything in `minimal`, plus theming (Pywal, Pywalfox, Dracula GTK/icons), shell tooling (ZSH, Powerlevel10k, Starship), media (mpv, Cava, Swappy), file management (Thunar plus archive/GVFS plugins), Bluetooth, and SDDM. |
 
-Noctis-Hypr supports modern hardware with the following minimum specifications:
+Layers (`gaming`, `dev`, `ai`, `exploit` and its sublayers) merge on top of either profile. See [Profiles & Layers](Profiles-and-Layers) for the full breakdown.
 
-- **CPU**: x86_64 processor (Intel/AMD)
-- **RAM**: 4GB minimum (8GB+ recommended)  
-- **Storage**: 20GB available space
-- **Graphics**: OpenGL 3.3+ capable GPU (Intel, AMD, or NVIDIA)
-- **Display**: Wayland-compatible display server
+## AUR Helper
 
-### Recommended Hardware
+An AUR helper is required to resolve AUR-sourced packages — `yay` or `paru`. `install.sh` detects an existing one or offers to install `yay` if neither is present.
 
-For optimal performance and experience:
+## GPU
 
-- **CPU**: Modern multi-core processor (8+ cores recommended)
-- **RAM**: 8GB+ (16GB+ recommended for development/AI workloads)  
-- **Storage**: SSD with at least 50GB free space
-- **Graphics**: Dedicated GPU with Wayland support (NVIDIA, AMD, or Intel)
-- **Display**: High-resolution monitor (1920x1080+ recommended)
+No GPU vendor is required or excluded — Intel, AMD, and NVIDIA all work under Wayland/Hyprland. NVIDIA has a couple of install-time knobs worth knowing about:
 
-### GPU Support
+- `install.sh --nvidia-driver <keep|reinstall>` — only relevant if an NVIDIA driver is already installed. `keep` leaves it alone; `reinstall` replaces it with Aphotic's recommended `nvidia-open-dkms`. Non-interactive runs default to `keep`.
+- The optional **Aphotic Assistant** (`install.sh --with-assistant`, part of the `ai` layer) is NVIDIA-only and is silently unavailable on other GPUs.
 
-Noctis-Hypr supports:
-- **Intel Graphics** - Integrated graphics with basic 3D acceleration
-- **AMD GPUs** - Open-source Mesa drivers
-- **NVIDIA GPUs** - With proprietary drivers and Wayland support
+## Network
 
-Note: NVIDIA users may need to configure additional settings for optimal performance.
+- Installation needs internet access for package downloads (official Arch repos, AUR, and BlackArch if any `exploit-*` layer requiring it is selected).
+- Runtime is offline-capable for the core shell. A few optional features reach the network on demand: the Dashboard's weather card (Open-Meteo), the extra wallpaper pool (`aphotic wallpaper --fetch-extra`), Ollama/cloud AI providers if configured, and plugin installs from the [`aphotic-plugins`](https://github.com/T-Crypt/aphotic-plugins) index.
 
-## Software Dependencies
+## Firefox / VS Code theming caveats
 
-### Required Packages
-
-The following packages are required for Noctis-Hypr to function properly:
-
-#### Essential Components
-- Hyprland (window manager)
-- Quickshell (UI components)  
-- Kitty terminal emulator
-- awww (wallpaper engine)
-- Rofi (launcher)
-
-#### Development Tools (if using dev layer)
-- Neovim
-- tmux
-- fzf
-- ripgrep
-- fd
-- lazygit
-
-#### Gaming Tools (if using gaming layer)
-- GameMode
-- MangoHud
-- Steam
-
-#### AI Tools (if using ai layer)
-- Ollama (local AI backend)
-
-### AUR Helper Requirements
-
-Noctis-Hypr requires an AUR helper to install packages:
-
-- **yay** (recommended)
-- **paru**  
-- **pacman-contrib** with AUR support
-
-## Desktop Environment Compatibility
-
-### Wayland Support
-
-Noctis-Hypr is built for Wayland and requires a Wayland session. It will not work properly in X11 sessions.
-
-### Integration Points
-
-The system integrates with:
-- **Wayland Compliant Applications**
-- **XDG Base Directory Specification**  
-- **Standard Desktop Components**
-- **System Tray Icons**
-
-## Configuration Compatibility
-
-### Customization Safety
-
-Noctis-Hypr provides safe customization through:
-
-- **Custom.lua File**: Never overwritten by installer (`~/.config/hypr/custom.lua`)
-- **Profile/Layer System**: Composable configuration without conflicts
-- **Backup System**: Automatic snapshots before changes
-- **Configuration Management**: `noctis.toml` as source of truth
-
-### Migration Compatibility
-
-The system handles upgrades gracefully:
-- Existing configurations are preserved during updates
-- Changes to profiles/layers are detected and re-resolved
-- Backups ensure recovery from failed updates
-
-## Network and Internet Requirements
-
-### Installation Dependencies
-
-During installation, Noctis-Hypr requires:
-- Internet connection for package downloads
-- Access to AUR repositories
-- Access to package mirrors for Arch packages
-
-### Runtime Requirements
-
-For full functionality:
-- Internet access for wallpaper fetching (optional)
-- Access to Pywalfox extension for Firefox theming (optional)  
-- Network connectivity for AI tools (if using ai layer)
-
-## Performance Considerations
-
-### Resource Usage
-
-Noctis-Hypr is designed to be lightweight while providing rich features:
-
-#### Minimal Profile
-- Low resource usage
-- Fast startup times
-- Suitable for older hardware
-
-#### Full Profile  
-- Moderate resource usage
-- Rich feature set with theming and tooling
-- Recommended for modern hardware
-
-### System Impact
-
-The system is designed to:
-- Minimize CPU overhead during idle periods
-- Use efficient memory management
-- Integrate cleanly with existing desktop environments
-- Provide smooth window management and UI interactions
-
-## Testing and Validation
-
-### Tested Environments
-
-Noctis-Hypr has been tested on:
-
-#### Arch Linux Versions
-- 2026.08 (latest stable)
-- 2026.07  
-- 2026.06
-
-#### Hyprland Versions
-- 0.35.0 (latest stable)
-- 0.34.1
-- 0.33.0
-
-#### Hardware Configurations
-- Desktop systems with Intel/AMD/NVIDIA GPUs
-- Laptop systems with integrated graphics
-- Various monitor configurations and resolutions
-
-### Validation Process
-
-The system undergoes validation including:
-- Installation testing across different profiles/layers combinations
-- Update process verification
-- Backup and restoration testing
-- Performance benchmarking
-- Compatibility testing with various hardware configurations
+- Firefox theming requires the [Pywalfox](https://addons.mozilla.org/en-US/firefox/addon/pywalfox/) extension — without it, Firefox won't pick up the generated palette.
+- VS Code theming requires the Wal Theme extension, which `install.sh` bundles and installs automatically as part of the `full` profile.
+- GTK theming is in progress, per the README's [Theming](https://github.com/T-Crypt/Aphotic-Hypr/blob/main/README.md#theming) section.
 
 ## Known Limitations
 
-### Current Limitations
+- Arch/AUR-only, as above — this is a design decision, not a temporary gap.
+- Live per-monitor resolution/scale editing isn't wired up in Settings → Displays; it's blocked on a real Hyprland limitation (`hyprctl keyword monitor` doesn't reapply), not just unbuilt.
+- Dock and Minimal bar styles don't have the hover-popout system that Full and Taskbar have.
 
-1. **Distribution Specific**: Only works reliably on Arch Linux and Arch-based systems
-2. **Wayland Only**: Requires Wayland session, not X11
-3. **GPU Drivers**: May require manual driver configuration for some setups
-4. **Firefox Integration**: Requires additional extension for full theming
-
-### Future Compatibility Plans
-
-The project aims to:
-- Expand compatibility testing with different hardware configurations  
-- Explore broader Linux distribution support (with community contributions)
-- Improve GPU driver handling and detection
-- Enhance cross-platform compatibility where possible
+See the README's [Roadmap](https://github.com/T-Crypt/Aphotic-Hypr/blob/main/README.md#roadmap) for what else is open.
 
 ## Reporting Compatibility Issues
 
-If you encounter compatibility issues:
+Open an [Issue](https://github.com/T-Crypt/Aphotic-Hypr/issues) with your distro/version, Hyprland version, GPU, the profile/layers you used, and steps to reproduce.
 
-1. **Check Documentation**: Ensure your system meets minimum requirements
-2. **Verify Installation**: Confirm you're using Arch Linux with AUR support
-3. **Test Environment**: Try a minimal installation first to isolate issues
-4. **Report Issues**: Create detailed issue reports on the GitHub repository including:
-   - Your distribution and version
-   - Hyprland version  
-   - Hardware specifications
-   - Steps to reproduce the problem
-   - Error messages or logs
+## See also
 
-This compatibility information helps ensure users understand what systems Noctis-Hypr supports and what to expect from the installation and runtime experience.
+- [Supported Features](Supported-Features)
+- [Profiles & Layers](Profiles-and-Layers)
+- [Design Principles](Design-Principles)
+- [Security](Security)

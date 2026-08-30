@@ -1,0 +1,95 @@
+# CLI Reference
+
+> Run `aphotic --help` for the full, always-current list — commands are auto-discovered, so this page can't drift silently for long, but `aphotic --help` is the ground truth.
+
+`aphotic` is a real dispatcher, not a wrapper script: `bin/aphotic` sources one file per subcommand from `lib/aphotic/commands/cmd_<name>.sh`, each defining a single `aphotic_cmd_<name>()` function. Adding a subcommand is adding a file — the dispatcher, and `aphotic --help`'s grouped output, are both built entirely from `@cmd`/`@cmd.desc`/`@cmd.group`/`@cmd.opt` header annotations in that file. Commands with their own sub-verbs (like `play`) instead live in a `commands/<name>/` subdirectory, one file per verb, sourced by the top-level `cmd_<name>.sh` — this keeps the sub-verb files from being auto-discovered as phantom top-level commands.
+
+## Core
+
+| Command | Purpose |
+|---|---|
+| `aphotic shell [-d\|--daemon]` | Starts `qs -c aphotic` (the Quickshell daemon); `-d` backgrounds it. Any other args forward straight through to `qs -c aphotic ipc call ...`. |
+| `aphotic reload [--full\|--modules-only]` | Reloads Quickshell modules; `--full` also runs `hyprctl reload`. `--modules-only` is the default. |
+| `aphotic doctor` | Dependency + config checks — the same output Settings → System's live doctor panel shows. |
+| `aphotic agent usage-update` | Parses local Claude Code/Codex transcripts and writes `agent-usage.json` — what the bar's agent icon's usage panel reads. Run automatically every 15 minutes by a systemd timer when the `ai` layer is on; see [Agent Graph](Agent-Graph). |
+
+## Config
+
+| Command | Purpose |
+|---|---|
+| `aphotic config get <key>` | Print a config value by dot-path. |
+| `aphotic config set <key> <value>` | Write a value and trigger a reload. |
+| `aphotic config edit` | Open `APHOTIC_CONFIG_FILE` in `$EDITOR`, validated on save. |
+| `aphotic theme list` | List installed themes. |
+| `aphotic theme set <name>` | Apply a theme by name. |
+| `aphotic theme next` / `prev` | Cycle themes — also bound to <kbd>Super</kbd>+<kbd>,</kbd>/<kbd>.</kbd>. |
+| `aphotic scheme set -n <name>` | Apply a named color scheme. |
+| `aphotic wallpaper -f/--file <path>` | Set a specific wallpaper (must live under a theme folder). |
+| `aphotic wallpaper --random` | Pick a random wallpaper from the active theme. |
+| `aphotic wallpaper --next` | Advance to the next wallpaper in the active theme, in order. |
+| `aphotic wallpaper --fetch-extra [theme]` | Download the larger, opt-in community wallpaper pool — every theme, or just one. `-y`/`--yes` skips the confirmation prompt. |
+| `aphotic bar style <full\|dock\|taskbar\|minimal>` | Switch bar style. See [Bar Styles](Bar-Styles). |
+| `aphotic bar cycle` | Cycle to the next bar style — also bound to <kbd>Super</kbd>+<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>B</kbd>. |
+| `aphotic plugin list [--remote] [--json] [--category <name>]` | List installed plugins, or browse the remote index. |
+| `aphotic plugin install <name> [--link]` | Install a plugin (`--link` symlinks instead of cloning, for local plugin dev). |
+| `aphotic plugin enable\|disable <name>` | Toggle a plugin without uninstalling it. |
+| `aphotic plugin remove <name>` | Uninstall a plugin. |
+| `aphotic plugin trust-security-index` / `untrust-security-index` | Opt in (or back out) of the separate, untrusted-by-default security-category plugin index. |
+| `aphotic vpn status` | Show whether the managed OpenVPN process is up. |
+| `aphotic vpn connect [path]` | Connect, using the given `.ovpn` or the saved config path. |
+| `aphotic vpn disconnect` | Disconnect. |
+| `aphotic vpn autostart` | Connect only if `Settings.vpnAutoConnect` is true — called from startup, not meant to be run by hand. |
+| `aphotic sddm sync` | Copy the current wallpaper into the SDDM theme and rewrite its background line. Needs passwordless `sudo` for `cp`/`sed` to run automatically; otherwise warns and no-ops (see the commands README in the repo for the sudoers drop-in). |
+| `aphotic sddm greeting [text]` | Set (or print, with no text) the login screen's greeting. |
+
+## Lifecycle
+
+| Command | Purpose |
+|---|---|
+| `aphotic backup create [--label <name>]` | Snapshot the current dotfiles state. |
+| `aphotic backup list` | List available snapshots. |
+| `aphotic backup revert <id>` | Restore a specific snapshot. |
+| `aphotic backup clean [--keep N]` | Prune old snapshots (default: keep 10). |
+| `aphotic restore [--populate\|--overwrite]` | Deploy Aphotic's own default configs on top of (or into) your live config. `--populate` (default) only fills in files that don't exist yet; `--overwrite` backs up first, then overwrites. |
+| `aphotic update [--dots-only]` | `git pull` → `restore --populate` → `reload --full`, in one step. `--dots-only` just pulls, skipping the restore + reload. |
+| `aphotic whatsnew [--force]` | Shows the release-notes banner (via `hyprctl notify`) if the installed version changed since it was last shown. `--force` shows the current version's banner even if already seen. |
+| `aphotic report new <name>` | Scaffold a new pentest/CTF engagement directory with a report template. |
+| `aphotic report list` | List existing engagements. |
+| `aphotic report render <name>` | Render an engagement's `report.md` to PDF via `pandoc`. |
+
+## AI
+
+| Command | Purpose |
+|---|---|
+| `aphotic ai status` | Reachability check for the `claude` CLI and Ollama, plus a list of Ollama's currently loaded models. |
+| `aphotic ai profile <provider>[:<model>]` | Switch the AI panel's active provider (`ollama`, `claude`, `codex`, `gemini`, `chatgpt`) from the terminal — writes straight to `~/.config/aphotic/ai-config.json`, which a running shell watches live, no reload needed. The `:<model>` suffix only means something for `ollama` (e.g. `aphotic ai profile ollama:llama3.1:8b`); it's quietly ignored for any other provider. |
+| `aphotic ai fit [n]` | Hardware-aware model recommendations via [llmfit](https://github.com/AlexsJones/llmfit) — CPU/RAM/GPU detection plus a scored shortlist (default top 3). Needs the `ai` layer's `llmfit` install, or a manual one. |
+
+See [Command Center](Command-Center) for how the AI Chat tab and Settings → AI panel use this backend.
+
+## Build
+
+| Command | Purpose |
+|---|---|
+| `aphotic iso build --live` | Build a bootable live ISO via `mkarchiso`. |
+| `aphotic iso build --installer` | Build an installer ISO. |
+
+## Fun — terminal games
+
+`aphotic play` runs three small terminal games, written in bash with no external dependencies. All three persist stats to one shared file, `~/.local/state/aphotic/game-scores.json` (one top-level object per game).
+
+| Command | What it is |
+|---|---|
+| `aphotic play hangman` | Classic word-guessing — guess letters before running out of wrong guesses. Tracks a win/loss record. |
+| `aphotic play snake` | Classic snake — WASD to steer, eat food to grow, board sizes to your actual terminal, speeds up as your score climbs. Avoid walls and yourself. Tracks a high score. |
+| `aphotic play guess` | Number guessing — the game picks a number 1–100, you guess and it tells you higher/lower. Tracks your best (fewest) attempts. |
+
+## Extending
+
+If you're adding a subcommand: copy an existing `cmd_*.sh` as a starting point, keep the `cmd_foo.sh` → `aphotic_cmd_foo()` naming convention, and use the shared helpers in `globalcontrol.sh` (`aphotic_log/ok/warn/err`, `aphotic_confirm`, `aphotic_require`, `aphotic_json_get/set`) rather than reimplementing them. A command with its own sub-verbs goes in `commands/<name>/*.sh` (no `cmd_` prefix on those files) instead of one flat `cmd_<name>.sh`. Full conventions: [`CONTRIBUTING.md`](https://github.com/T-Crypt/Aphotic-Hypr/blob/main/CONTRIBUTING.md) and [`commands/README.md`](https://github.com/T-Crypt/Aphotic-Hypr/blob/main/Configs/.local/lib/aphotic/commands/README.md) in the main repo.
+
+## See also
+
+- [Supported Features](Supported-Features) — where the CLI fits among everything else
+- [Command Center](Command-Center) — the AI Chat tab this CLI's `ai` commands back
+- [Bar Styles](Bar-Styles) — the full per-style option reference behind `aphotic bar`

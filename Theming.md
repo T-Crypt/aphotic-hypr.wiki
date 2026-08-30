@@ -1,102 +1,114 @@
 # Theming
 
-Noctis-Hypr features a comprehensive theming system that generates colors from wallpapers and applies them consistently across your entire desktop environment.
+Aphotic generates its color palette from whatever wallpaper is active and applies it consistently across the desktop — terminal, shell, editor, browser. Nothing here is a static colorscheme file you hand-edit; the palette is derived from the image.
 
-## Theme System Overview
+> Aphotic was previously known as **Noctis-Hypr**; the CLI, theme folders, and every command below are the current, renamed project.
 
-The theming system uses wallpaper-driven color generation with:
-- Wallust engine for color palette generation
-- Automatic application to multiple components
-- Theme switching capabilities
-- State tracking for current theme and wallpaper
+## How it works
 
-## Supported Applications
+Color generation runs through [`wallust`](https://codeberg.org/explosion-mental/wallust), invoked with `wallust run <image>` against the active wallpaper. `Configs/wallust/wallust.toml` sets `check_contrast = true` globally — wallust's own fix for a real bug where a dark/desaturated wallpaper region could otherwise generate an ANSI color with barely any contrast against the background (dim-gray `color8` was the actual offender), which made things like `ls` output or zsh-autosuggestions nearly unreadable. This applies to every palette generation automatically, no per-theme opt-in needed.
 
-Theming is applied to:
-- Rofi
-- Kitty terminal
-- Quickshell (bar, launcher, notifications, OSD, lock, session menu, dashboard)
-- Cava audio visualizer  
-- Firefox (requires Pywalfox extension)
-- VS Code
-- GTK (in progress)
+A `matugen`-based second color engine is planned but not wired up yet — `theme.toml` reserves the config slot (`[engine].name`), but every apply path runs wallust regardless of what that key says. Pinning `name = "matugen"` today just prints a warning and falls back to wallust rather than silently ignoring the pin.
 
-## Theme Commands
+### What gets themed
 
-### Listing Themes
-```bash
-noctis theme list
+Wallust's generated palette is applied live to:
+
+- **Kitty** terminal
+- **Quickshell** — the entire shell: bar, launcher, notifications, OSD, lock screen, session menu, dashboard
+- **Cava** audio visualizer
+- **Firefox** — requires the [Pywalfox extension](https://addons.mozilla.org/en-US/firefox/addon/pywalfox/); without it, Firefox theming does nothing
+- **VS Code** — requires the [Wal Theme extension](https://marketplace.visualstudio.com/items?itemName=dlasagno.wal-theme) (bundled and set as the active color theme automatically by `install.sh`); it updates live off wallust's own `~/.cache/wal/colors`/`colors.json` output. If a fresh install doesn't pick up a change immediately, reload the VS Code window once — its file watcher needs `~/.cache/wal/` to already exist when it starts
+- **GTK** — in progress, not fully wired yet
+
+## Themes vs. wallpapers vs. schemes
+
+A **theme** is a directory of wallpapers plus a `theme.toml` manifest under `~/.config/awww/<name>/` (`Configs/awww/<name>/` in the repo). The directory name is the theme's identity — there's no separate registry file, the filesystem is the registry. Eight ship out of the box: Gruvbox, Nordic, Rosé Pine, Tokyo Night, Catppuccin Latte, Lofi, HackTheBox, Windows 11 — each with its own curated wallpaper set, a matching Papirus folder-icon accent, and (for Latte) a light-mode variant.
+
+```
+~/.config/awww/<name>/
+├── theme.toml
+├── wallpaper-one.jpg
+└── wallpaper-two.png
 ```
 
-### Setting a Specific Theme
-```bash
-noctis theme set <theme-name>
+`theme.toml` can be a single line (`[theme] display_name = "Lofi"`) — Aphotic falls back to `wallust.toml`'s global defaults and the alphabetically-first wallpaper in the folder. A fuller manifest can pin things per-theme:
+
+```toml
+[theme]
+display_name = "Tokyo Night"
+description = "Neon purples and blues, city-at-night palette."
+
+[engine]
+name = "wallust"        # "wallust" | "matugen" (matugen not wired yet)
+backend = "fastresize"  # wallust -b: full | resized | wal | thumb | fastresize
+palette = "kmeans"      # wallust -p: salience | ansi | kmeans
+colorscheme = "some-name"  # fixed palette instead of image-derived — mutually exclusive with backend/palette
+style = "light"         # wallust -S: dark | light — omit for dark (every theme but Latte)
+
+[icons]
+papirus_color = "green"     # one of `papirus-folders --list`
+icon_theme = "Papirus-Dark"
+cursor_theme = "Bibata-Modern-Ice"
+
+[gtk]
+theme = "adw-gtk3-dark"
+
+[wallpaper]
+default = "wallpaper-one.jpg"
 ```
 
-### Cycling Through Themes
+Every `[engine]` field is a pin, not a requirement — a theme only needs one when its wallpapers need something different from the global default (a low-contrast pastel wallpaper might pin `palette = "ansi"` because `kmeans` picks muddy clusters on it). None of the 8 shipped themes currently use a fixed `colorscheme` — HackTheBox briefly did, but its dynamically-derived look was preferred, so all 8 currently derive from their image. The mechanism itself is real and tested (`Configs/wallust/colorschemes/<name>.json`, pywal format), just unused for now.
+
+`[wallpaper].default` is only which image shows when you switch *into* the theme the first time — Aphotic remembers whichever wallpaper you last had active per-theme (`~/.local/state/aphotic/theme.json`) and resumes there afterward, not `default`.
+
+**Icon/cursor/GTK pins** (`[icons].icon_theme`/`cursor_theme`, `[gtk].theme`) only apply while you haven't manually overridden that setting in Settings → Personalization — the moment you pick one yourself, theme switching stops touching it permanently (there's no UI to reset that flag). The **folder-icon accent** (`[icons].papirus_color`) is different: real per-icon recoloring isn't possible with a normal icon theme since each icon's colors are baked into its file, so this instead swaps [Papirus](https://github.com/PapirusDevelopmentTeam/papirus-icon-theme)'s folder icons between ~16 preset colors via [papirus-folders](https://github.com/PapirusDevelopmentTeam/papirus-folders) — it's always applied when set, independent of the manual-override flags above. That call writes under `/usr/share/icons/`, so it needs passwordless sudo to run automatically from a theme switch; without it, the step just warns and no-ops instead of blocking on a password prompt.
+
+A **scheme** is a lighter switch: `aphotic scheme set -n <name>` re-runs the same wallust generation against whatever wallpaper is currently active, without changing the theme or wallpaper itself.
+
+## CLI reference
+
 ```bash
-noctis theme next    # Switch to next theme
-noctis theme prev    # Switch to previous theme
+aphotic theme list                   # list theme folders
+aphotic theme set <theme-name>       # apply a theme (its declared default, or last-used, wallpaper)
+aphotic theme next / prev            # cycle themes — same as Super+./,
+aphotic scheme set -n <scheme-name>  # re-apply a named color scheme to the current wallpaper
+aphotic wallpaper -f <path>          # set a specific wallpaper (must live under a theme folder)
+aphotic wallpaper --random           # pick a random wallpaper from the active theme
+aphotic wallpaper --next             # advance to the next wallpaper in the active theme, in order
+aphotic wallpaper --fetch-extra      # download the larger community wallpaper pool
 ```
 
-### Managing Color Schemes
+Switching themes/wallpapers from the CLI, the launcher's `~` mode, or Settings → Appearance all go through the same apply path, so state (`~/.local/state/aphotic/theme.json`) and every downstream sync stay consistent regardless of which one you used. Applying a theme or wallpaper:
+
+1. Sets the wallpaper via `awww` (with a wipe transition).
+2. Regenerates the palette with `wallust` (or a fixed `colorscheme` if pinned).
+3. Fires every enabled plugin's `on_theme_change` hook with the resolved palette as JSON (see [Supported Features](Supported-Features) for the plugin system).
+4. Applies the folder-icon accent and any icon/cursor/GTK pins that haven't been manually overridden.
+5. Persists theme/wallpaper state and syncs SDDM's login background to match (see below).
+
+Quickshell picks up the new palette live via `Colours.qml`'s file watch — no reload needed.
+
+## Wallpaper pool
+
+Each theme ships with 4-5 wallpapers committed directly in the repo (under 20MB total across all eight), enough to keep a fresh `git clone` small even on a slow connection. A larger curated pool — roughly 145MB across all themes, sourced from the community wallpaper repos credited at the bottom of the main README — stays opt-in rather than bundled:
+
 ```bash
-noctis scheme set -n <scheme-name>  # Apply a named color scheme
+aphotic wallpaper --fetch-extra            # every theme's extra pool
+aphotic wallpaper --fetch-extra nordic     # just one theme
 ```
 
-### Wallpaper Management
-```bash
-noctis wallpaper -f <path>     # Set specific wallpaper
-noctis wallpaper --random      # Pick random wallpaper
-```
+Both forms show the total download size first (skip the prompt with `-y`/`--yes`), verify each file's SHA-256 before keeping it, and only fetch what's still missing on a re-run. `install.sh` asks about this once near the end of setup, defaulting to **no** so a bandwidth-limited connection isn't stuck downloading wallpapers it never asked for.
 
-## Theme Integration
+## Thunar and SDDM integration
 
-The system automatically tracks your current theme and wallpaper state, enabling:
-- Seamless cycling through themes
-- Real-time palette updates when schemes are changed
-- Integration with Quickshell's color system via wallust engine
+Thunar has a right-click **Set as Theme** action for building a theme straight from an image in `$HOME/Pictures` (avoid special characters at the front of the path).
 
-## Theme Picker Integration
+Every theme/wallpaper change also fires a best-effort sync (`aphotic sddm sync`) that copies the current wallpaper into the SDDM login theme and points its `theme.conf` `Background=` at it, keeping the login screen's background matched to whatever's currently active. Like the folder-icon accent, this needs passwordless sudo to run non-interactively from an automatic theme switch (the theme directory is normally chowned to your user by `install.sh`, so it's often sudo-free in practice) — without it, the sync just warns and no-ops rather than blocking on a password prompt. `aphotic sddm greeting [text]` sets or prints the login screen's greeting text the same way.
 
-Noctis features a complete theming system with:
-- CLI commands for theme management
-- Automatic palette regeneration when schemes change  
-- State tracking for current theme and wallpaper
-- Support for multiple color schemes (wallust backends and matugen variants)
+## See also
 
-## Creating Custom Themes
-
-Themes are stored in the `themes/` directory. Each theme follows a consistent structure that allows the system to automatically generate color palettes from wallpapers.
-
-## Manual Theme Switching
-
-You can manually switch themes by:
-1. Running `noctis theme list` to see available themes
-2. Using `noctis theme set <theme-name>` to apply a specific theme
-3. Using `noctis wallpaper -f <path>` to set a specific wallpaper
-
-## Quickshell Integration
-
-Quickshell's components are fully integrated with the theming system:
-- Bar colors update automatically with wallpaper changes
-- Launcher and notification colors follow the current theme
-- All UI elements adapt to the current color scheme
-
-## Firefox Theming
-
-For Firefox integration, you must install the [Pywalfox extension](https://addons.mozilla.org/en-US/firefox/addon/pywalfox/). Without this extension, Firefox theming will not work.
-
-## GTK Theming
-
-GTK theming is currently in progress and will be fully integrated in future releases. For now, themes are primarily applied to terminal applications and desktop components.
-
-## Theme State Management
-
-The system maintains state about:
-- Current theme name
-- Current wallpaper path  
-- Last used color scheme
-- Theme switching history
-
-This allows for seamless theme cycling and ensures that your desktop environment remains consistently themed even across reboots or system updates.
+- [Architecture](Architecture) — where the theming code and Quickshell services live in the repo
+- [Profiles & Layers](Profiles-and-Layers) — which profile/layer installs the theming stack
+- [Supported Features](Supported-Features) — theming in context with everything else shipped
+- [Agent Graph](Agent-Graph) — an unrelated `ai`-layer feature, but themed the same way as the rest of the shell

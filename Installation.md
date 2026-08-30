@@ -109,11 +109,21 @@ Custom apps live in `profiles/custom_apps.lst` and are folded into the resolved 
 
 ## Backup System
 
-Aphotic snapshots your existing configs before making any changes:
-- Every installation (and every `aphotic update`) creates a timestamped backup of your current configuration before touching anything.
-- Backups live under `~/.local/state/aphotic/backups/` — manage them directly with `aphotic backup list`, `aphotic backup revert <id>`, `aphotic backup create [--label <name>]`, or `aphotic backup clean [--keep N]`.
-- The installer detects and reuses your existing `aphotic.toml` to avoid repeated prompts on a re-run.
-- `./uninstall.sh` restores the most recent backup automatically.
+There are two separate, unrelated backup mechanisms — don't confuse them:
+
+**Installer snapshots** (`~/.config-backup/`) — automatic, tied to `install.sh`/`uninstall.sh`:
+- Every `install.sh` run (and every `aphotic update`) snapshots your existing configs here before touching anything, unless `--no-backup` was passed.
+- `--keep-backups <N>` (default 5) prunes older snapshots automatically after each run.
+- `./uninstall.sh` restores the most recent one of these automatically — no manual archaeology needed.
+- There's no CLI for browsing these directly; they're plain timestamped directories under `~/.config-backup/`.
+
+**`aphotic backup` CLI** (`~/.local/state/aphotic/backups/`) — a separate, manually-invoked snapshot/revert tool for your dotfiles, independent of installing/uninstalling:
+- `aphotic backup create [--label <name>]` — snapshot now
+- `aphotic backup list` — list your manual snapshots
+- `aphotic backup revert <id>` — restore one (auto-snapshots your current state first, so a revert is itself always reversible)
+- `aphotic backup clean [--keep N]` — prune old ones (default keep 10)
+
+The installer also detects and reuses your existing `aphotic.toml` to avoid repeating the wizard on a re-run — see [Configuration File](#configuration-file) above.
 
 ## Next Steps
 

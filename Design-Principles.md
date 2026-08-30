@@ -1,6 +1,8 @@
 # Design Principles
 
-Noctis-Hypr is built on a set of core design principles that guide its development and functionality. These principles ensure the system remains robust, flexible, and user-friendly while maintaining its unique approach to desktop configuration.
+Aphotic is built on a set of core design principles that guide its development and functionality. These principles ensure the system remains robust, flexible, and user-friendly while maintaining its unique approach to desktop configuration.
+
+> Aphotic was previously known as **Noctis-Hypr**.
 
 ## Core Philosophy
 
@@ -74,7 +76,7 @@ Noctis-Hypr is built on a set of core design principles that guide its developme
 
 **Implementation**: 
 - Clear documentation for all features
-- Intuitive CLI commands (`noctis` tool)
+- Intuitive CLI commands (`aphotic` tool)
 - Well-organized file structure with clear separation of concerns
 
 ### Robust Error Handling
@@ -166,7 +168,7 @@ Noctis-Hypr is built on a set of core design principles that guide its developme
 **Rationale**: Inconsistent interfaces confuse users and make the system harder to learn.
 
 **Implementation**: 
-- Uniform command naming and structure (`noctis` CLI)
+- Uniform command naming and structure (`aphotic` CLI)
 - Consistent keybinding patterns
 - Similar UI patterns across Quickshell components
 
@@ -218,4 +220,11 @@ Noctis-Hypr is built on a set of core design principles that guide its developme
 - Community contributions welcome and encouraged
 - Regular communication with users about development direction
 
-These design principles form the foundation of Noctis-Hypr's approach to desktop configuration. They guide both current development and future evolution, ensuring that the system remains useful, safe, and flexible for all users.
+These design principles form the foundation of Aphotic's approach to desktop configuration. They guide both current development and future evolution, ensuring that the system remains useful, safe, and flexible for all users.
+
+## See also
+
+- [Supported Features](Supported-Features)
+- [Profiles & Layers](Profiles-and-Layers)
+- [Compatibility](Compatibility)
+- [Architecture](Architecture)

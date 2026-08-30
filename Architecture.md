@@ -1,99 +1,135 @@
 # Architecture
 
-Noctis-Hypr's architecture is designed around declarative configuration and composability, making it easy to customize while maintaining a consistent structure.
+Aphotic's repo mirrors what actually gets installed, plus the machinery that decides what that is. There's no separate "build system" — `install.sh` resolves a plan from declarative TOML data and copies files into place.
 
-## Core Components
+> Aphotic was previously known as **Noctis-Hypr**; the CLI, install script, and every path below are the current, renamed project.
 
-### Installation System
-The installation process is handled by `install.sh`, which:
-- Resolves profiles and layers at runtime
-- Merges TOML configuration files 
-- Creates backups before any changes
-- Handles AUR helper detection
-- Manages package installations
+## Repo layout
 
-### Configuration Resolution
-Rather than hardcoding package lists, Noctis-Hypr uses a declarative approach:
+```
+Aphotic-Hypr/
+├── install.sh / uninstall.sh   Thin orchestrators — wizard or flags in, resolved plan out
+├── aphotic.toml                 Generated on first install: the resolved source of truth
+├── lib/
+│   ├── install/                 Wizard prompts, AUR helper detection, backups, config linking
+│   └── toml/                    Profile + layer merge logic (merge.py)
+├── profiles/
+│   ├── base/                    minimal.toml, full.toml
+│   └── layers/                  gaming.toml, dev.toml, ai.toml, exploit.toml (meta) + exploit-*.toml sublayers
+├── themes/                      Swappable theme presets (THEME_SPEC.md documents the contract)
+└── Configs/                     Mirrors ~/.config — the configs that actually land on disk
+    ├── systemd/user/              aphotic-shell.service (Restart=on-failure supervision for qs),
+    │                                aphotic-agent-usage.service/.timer, aphotic-sddm-sync.service/.timer
+    ├── quickshell/aphotic/        Hand-vendored Quickshell shell (see below)
+    │   ├── config/                Tokens/Config/GlobalConfig singletons (hand-written, no native plugin)
+    │   ├── services/               Colours (wallust-generated), Audio, Hypr, Players, Notifs, ...
+    │   │   └── ai/                   AiConfig/AiKeys/AiProviders — Command Center's AI Chat + Settings → AI backend
+    │   ├── components/             Shared UI primitives (StyledText, MaterialIcon, StateLayer,
+    │   │                            SettingsRow/SettingsGroup/SettingsToggleRow/SettingsPresetRow, Logo, ...)
+    │   └── modules/                bar/ (+ real popouts), launcher/ (apps/clip/emoji/windows/wallpaper),
+    │                                areapicker/, notifications/, osd/, lock/, session/,
+    │                                agentgraph/ (Agent Graph renderer + replay transport, see Agent Graph),
+    │                                dashboard/ (Command Center), settings/ (Control Center, 15 panes)
+    ├── hypr/                     hyprland.lua, keybinds.lua, custom.lua (never overwritten, see below)
+    └── .local/
+        ├── bin/aphotic            aphotic CLI entry point, symlinked onto PATH by install.sh
+        └── lib/aphotic/           CLI internals: commands/ (one cmd_*.sh per subcommand),
+                                     globalcontrol.sh, agent_hook.py/.sh (Claude Code hook worker),
+                                     agent_usage.py (token-usage aggregation)
+```
+
+## Installation system
+
+`install.sh` is a thin orchestrator, not a script full of hardcoded package arrays. Running it with no flags launches a short wizard (profile, layer presets, theme); flags like `--profile`/`--with`/`--theme` skip the corresponding prompts. Either way it:
+
+- Resolves a package plan at runtime by merging `profiles/base/<profile>.toml` with each selected `profiles/layers/<layer>.toml` and `profiles/custom_apps.lst`, deduplicating as it goes (`lib/toml/merge.py`).
+- Detects an AUR helper (`yay` or `paru`), handled by `lib/install/aur.sh`.
+- Snapshots your current configs to a timestamped backup before touching anything (`lib/install/backup.sh`), unless `--no-backup` is passed.
+- Writes the resolved choice to `aphotic.toml` at the repo root, the source of truth every re-run reads back.
+- Copies `Configs/` over `~/.config/` and restarts the shell.
+
+`install.sh` never hardcodes a package list — everything downstream (backups, AUR helper choice, config copying) reads from that one resolved plan. `--dry-run` prints the whole plan and exits before any `sudo` prompt, package install, or filesystem write happens.
+
+### Config resolution order
+
 1. Base profile (`profiles/base/<profile>.toml`)
-2. Selected layers (`profiles/layers/<layer>.toml`)  
-3. Custom apps (`profiles/custom_apps.lst`)
+2. Selected layers (`profiles/layers/<layer>.toml`)
+3. Custom apps (`profiles/custom_apps.lst`, still readable at the repo root as a symlink)
 
-All these are merged into a single resolved plan at install time.
+All three merge into one deduplicated plan at install time. See [Profiles & Layers](Profiles-and-Layers) for what each profile/layer actually contains.
 
-### Backup System
-Every installation creates a timestamped backup of your current configuration:
-- Stored in `~/.config-backup/`
-- Automatically detected and reused on re-runs
-- Restored by `uninstall.sh`
+### Backup system
 
-## Directory Structure
+Every install/update snapshots your current configuration first:
 
-```
-Noctis-Hypr/
-├── install.sh / uninstall.sh   # Thin orchestrators - wizard or flags in, resolved plan out
-├── noctis.toml                 # Generated on first install: the resolved source of truth
-├── lib/                        # Core libraries
-│   ├── install/                # Wizard prompts, AUR helper detection, backups, config linking  
-│   └── toml/                   # Profile + layer merge logic
-├── profiles/                   # Package definitions (profiles and layers)
-│   ├── base/                   # Base profiles
-│   └── layers/                 # Optional layers
-├── themes/                     # Swappable theme presets
-├── Configs/                    # Actual configuration files that get installed
-│   ├── quickshell/noctis/      # Hand-vendored Quickshell shell
-│   ├── hypr/                   # Hyprland configurations
-│   └── .local/                 # Local binaries and libraries
-└── scripts/                    # Utility scripts
-```
+- Stored under `~/.local/state/aphotic/backups/` (`aphotic backup` manages these directly).
+- `--keep-backups <N>` controls how many are retained before pruning (default 5).
+- Restored automatically by `./uninstall.sh`, which reverses the most recent snapshot on request. Pass `--purge-packages` to also remove what your profile installed.
 
-## Configuration Files
+### `ai` layer wiring
 
-### Configs/hypr/
-The `Configs/hypr/` directory contains Hyprland configuration files:
-- `keybinds.lua` - All keybindings grouped logically
-- `custom.lua` - Never overwritten by installer (for custom tweaks)
-- `hyprland.conf` - Main Hyprland configuration that loads the Lua files
+Selecting the `ai` layer is the one case where `install.sh` reaches outside this repo: it merges Claude Code hook entries into `~/.claude/settings.json` (via `jq`, never overwriting hooks you already have) and enables the `aphotic-agent-usage.timer` systemd user unit. De-selecting the layer on a re-run removes exactly the entries it added and disables the timer — nothing is left half-wired. This is what the Agent Graph tab, AI Chat, Intelligence, and the bar's agent icon are gated on; see [Agent Graph](Agent-Graph) for the full contract.
 
-### Configs/quickshell/noctis/
-The Quickshell shell is hand-vendored and contains:
-- `config/` - Tokens, Config, GlobalConfig singletons
-- `services/` - Colours (wallust-generated), Audio, Hypr, Players, Notifs, ...
-- `components/` - Shared UI primitives  
-- `modules/` - Bar, launcher, area picker, notifications, OSD, lock, session menu, dashboard
+### Config sync only
 
-## Key Design Principles
+`--config-only` skips the wizard, package installs, and `aphotic.toml` entirely — it just backs up, copies `Configs/` over `~/.config/`, and restarts the shell. Most day-to-day updates (Quickshell QML, Hyprland config, keybinds) have no package churn behind them, so this is the fast path; `aphotic update` runs the same sync after a `git pull` from anywhere on the system.
 
-### Declarative Over Hardcoded
-Package sets live as data (TOML files) rather than bash arrays buried in install scripts. This makes configuration more maintainable and less error-prone.
+## Configuration files
 
-### Composable, Not Monolithic
-Profiles and layers can be combined freely without conflicts. Adding a layer doesn't require modifying base profiles.
+### `Configs/hypr/`
 
-### Safe to Run Twice
-Every installation is snapshotted before changes are made. Re-running the installer detects existing configurations and reuses them instead of asking questions again.
+- `hyprland.lua` — main Hyprland configuration that loads the other Lua files.
+- `keybinds.lua` — all keybindings, grouped logically.
+- `custom.lua` — **never overwritten by the installer once it exists.** Put your own Hyprland tweaks here and a re-run or `aphotic update` won't clobber them — the same idea as ML4W's protected `custom.conf`.
+
+### `Configs/quickshell/aphotic/`
+
+The Quickshell shell is hand-vendored — it isn't an installed dependency, the QML lives directly in the repo, and no native C++ plugin is required to run it:
+
+- `config/` — `Tokens`, `Config`, `GlobalConfig` singletons (hand-written, no native plugin).
+- `services/` — `Colours` (wallust-generated), `Audio`, `Hypr`, `Players`, `Notifs`, `AgentProviders`, `InstallProfile`, and the `ai/` subfolder backing AI Chat and Settings → AI, among many others.
+- `components/` — shared UI primitives (`StyledText`, `MaterialIcon`, `StateLayer`, the `SettingsRow`/`SettingsGroup` family, `Logo`, ...).
+- `modules/` — one directory per surface: `bar/`, `launcher/`, `areapicker/`, `notifications/`, `osd/`, `lock/`, `session/`, `agentgraph/`, `dashboard/` (Command Center), `settings/` (Control Center).
+
+`Colours.qml` reads wallust's generated palette; Quickshell doesn't bring its own theming engine. See [Theming](Theming) for the full pipeline.
+
+## Key design principles
+
+### Declarative over hardcoded
+
+Package sets live as data (`profiles/*.toml`) rather than bash arrays buried in an install script. Changing what ships means editing a TOML file, not doing surgery on `install.sh`.
+
+### Composable, not monolithic
+
+A base profile (`minimal` or `full`) plus any combination of layers (`gaming`, `dev`, `ai`, `exploit` and its sublayers) resolve into one merged package list at install time. Adding a layer doesn't require touching the base, and layers dedupe against each other automatically.
+
+### Safe to run twice
+
+Every run snapshots configs before making changes. Re-running the installer detects your saved `aphotic.toml` and re-resolves profile/layers against upstream changes instead of asking the same questions again.
 
 ### Reversible
-The uninstall script restores your most recent backup automatically, making trying Noctis safe without permanent commitment.
 
-### Protected Customization
-`~/.config/hypr/custom.lua` is never touched by the installer once it exists. This allows you to add your own Hyprland tweaks without them being overwritten by updates or re-runs.
+`./uninstall.sh` restores your most recent backup on request — trying Aphotic doesn't require burning your current setup down first.
 
-## TOML Merging Logic
+### Protected customization
 
-The system uses a custom merging algorithm that:
-1. Combines base profile with selected layers
-2. Deduplicates packages across all sources  
-3. Maintains package order and dependencies
-4. Handles conflicts gracefully
+`~/.config/hypr/custom.lua` is the one file the installer never touches once it exists.
 
-This approach ensures that you can easily customize your installation without worrying about complex merge conflicts.
+## CLI integration
 
-## CLI Integration
+The `aphotic` CLI (`Configs/.local/bin/aphotic`, symlinked onto `PATH` by `install.sh`) is a single entry point over `Configs/.local/lib/aphotic/commands/`, one `cmd_*.sh` file per subcommand — the list is auto-discovered, so `aphotic --help` can't drift out of sync with what's actually implemented. Highlights:
 
-Noctis provides a command-line interface (`noctis`) for various tasks:
-- Theme management (`noctis theme list`, `set`, `next`, `prev`)
-- Wallpaper management (`noctis wallpaper -f <path>`, `--random`)
-- Color scheme management (`noctis scheme set -n <scheme-name>`)
-- Shell control (`noctis shell <ipc-call>`)
+- **Config**: `theme`, `scheme`, `wallpaper`, `bar`, `sddm`, `plugin`, `vpn`, `config`
+- **Core**: `agent`, `doctor`, `reload`, `shell`
+- **Lifecycle**: `backup`, `restore`, `report`, `update`
+- **AI**: `ai`
+- **Fun**: `play`
 
-This CLI integrates with the Quickshell system to provide a unified interface for managing your desktop environment.
+See [Supported Features](Supported-Features) for the full command list, and [Theming](Theming) for the theme/scheme/wallpaper subcommands specifically.
+
+## See also
+
+- [Profiles & Layers](Profiles-and-Layers) — the base-profile/layer merge system in detail
+- [Theming](Theming) — the wallpaper-driven color pipeline
+- [Agent Graph](Agent-Graph) — what the `ai` layer wires up and what it collects
+- [Supported Features](Supported-Features) — everything shipped, at a glance
