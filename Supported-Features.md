@@ -89,6 +89,7 @@ Both AI Chat (in the Command Center) and Intelligence share the same backend and
 - **Ollama model manager** (Settings → AI) — live/idle status, VRAM usage, one-click set-active/delete/pull.
 - **Aphotic Assistant** (opt-in, NVIDIA only) — a local chatbot with a fixed persona, installed via `install.sh --with-assistant`. Shows up as a fifth provider once installed.
 - **Agent module** (bar icon) — tracks Claude Code/Codex/Ollama CLI sessions: left-click for usage/loaded-models, right-click launches the provider in a new terminal, middle-click cycles providers.
+- **Agent Graph tab** (opt-in, needs the `ai` layer) — a live, zoomable node graph of a Claude Code session's tool calls as they happen, plus a replay transport for finished runs. See [Agent Graph](Agent-Graph) for how the opt-in works and exactly what's collected.
 
 ### Other bar icons
 

@@ -1,155 +1,48 @@
 # Release Notes
 
-## v1.2.0 - August 15, 2026
+> These notes track real, shipped changes — sourced from the repo's own version-bump commits and [`RELEASE_NOTES.md`](https://github.com/T-Crypt/Aphotic-Hypr/blob/main/RELEASE_NOTES.md), not a projected roadmap. For the granular commit-by-commit history behind any entry, see the [compare view](https://github.com/T-Crypt/Aphotic-Hypr/commits/main) on GitHub.
 
-### Highlights
+## v1.2.0 — August 29, 2026
 
-This release brings significant improvements to the theming system, adds new terminal games, and enhances overall stability.
+**Agent Graph** — a live, zoomable node graph of a Claude Code session's tool calls as they happen, with a replay transport for finished runs. Fully opt-in behind the `ai` layer. See [Agent Graph](Agent-Graph) for how it works and exactly what's collected.
 
-### New Features
+- Live Agent Graph tab in the Command Center, plus per-run replay archives
+- `aphotic whatsnew` — Hyprland-native release-note banners (`hyprctl notify`) shown once on first login after an update
+- Install wizard now leads with a layer preset menu (`Everything` / `Daily driver` / `Cherry-pick`) instead of prompting every layer cold
+- Dock bar: fixed pointer input dying outside a narrow band in the middle of the pill, window-overlay/right-edge icon clipping, scroll-to-volume, real per-app status icons
+- Media bar icon: right-click opens the player; live per-session agent status wired into the bar popout
+- CLI: fixed a duplicate-daemon spawn, an SDDM permission edge case, and `aphotic ai` profile handling
+- Installer: stopped forcing `nvidia-open-dkms` on top of an already-installed driver
+- Added a beta-status disclaimer and fixed several stale README references
 
-- **Enhanced Theming System**: Improved color scheme management and better theme integration
-- **Terminal Games Integration**: Added `noctis play` command with Hangman, Snake, and Number Guessing games  
-- **Better Documentation**: Comprehensive updates to all wiki pages with detailed usage instructions
-- **Improved Error Handling**: More robust error messages and user feedback during installation
+See the [GitHub Release](https://github.com/T-Crypt/Aphotic-Hypr/releases/tag/v1.2.0) for embedded preview clips.
 
-### Improvements
+## v1.1.0 — August 27, 2026
 
-- **Quickshell Integration**: Updated to latest stable version with better performance
-- **Package Resolution**: Enhanced deduplication logic for cleaner installations
-- **Backup System**: Improved backup retention and restoration process
-- **Installation Safety**: Additional safeguards during package installation
+Swappable bar styles and an opt-in local Aphotic Assistant, plus a wide batch of smaller shell features.
 
-### Fixes
+- **Bar style system** — four swappable styles (Full/Dock/Taskbar/Minimal), each with its own live preview and per-style sub-options in Settings → Bar, plus a CLI/keybind to cycle them
+- **Exploit layer split into a sublayer taxonomy** (recon, web, network, passwords, wordlists, reversing, forensics, reporting), gated behind an explicit authorized-use disclaimer — see [Security](Security)
+- **Notification Center** — persistent history in a right-docked popout (`SUPER+N`)
+- **AUR package search-and-install popout** (`SUPER+Y`, Arch-only)
+- **Intelligence** — a right-docked quick-chat popout separate from the Command Center's AI Chat tab, with persisted per-session history
+- **llmfit** hardware-aware model recommendations added to the `ai` layer; **Aphotic Assistant** — an opt-in local chatbot for NVIDIA installs (`install.sh --with-assistant`)
+- **Claude Code hook wired into `install.sh`** — the first version of the live agent-session tracking that Agent Graph builds on in 1.2.0
+- Six "low-lift" shell features in one pass: weather widget, screen color picker/eyedropper, Do Not Disturb toggle, most-used-apps launcher sort, wallpaper auto-cycle slideshow, notification quick-toggles card
+- SDDM login screen greeting customization
 
-- **Theme Switching**: Resolved issues with theme switching in certain environments
-- **Wallpaper Path Handling**: Fixed handling of special characters in wallpaper paths
-- **Keybinding Conflicts**: Corrected conflicts in some configurations
-- **Custom App Installations**: Fixed issues with custom app installations
+## v1.0.0 — August 22, 2026
 
-## v1.1.0 - July 20, 2026
+Renamed from **Noctis-Hypr** to **Aphotic-Hypr**, alongside the Command Center's initial build-out.
 
-### Highlights
+- **Command Center** — Dashboard, Workspaces, and AI Chat tabs behind one overlay, plus the first pass of the full-screen Settings control center
+- **Exploit layer** introduced (BlackArch-backed offensive-security tooling), later split into sublayers in 1.1.0
+- Bar resource meter (CPU/memory/disk) status icon + popout
+- systemd `--user` restart-supervision for the Quickshell daemon
+- Cross-theme wallpaper picker in the Appearance pane
+- GTK theming fixes (`adw-gtk3-dark` instead of bundled Adwaita-dark; Thunar picking up `wallust` colors correctly)
+- All eight theme wallpapers replaced with original, license-clean art
 
-This release introduces a complete theming system and enhances developer experience with new tools.
+## v0.9.0 and earlier — Pre-1.0 development
 
-### New Features
-
-- **Complete Theming System**: CLI commands for theme management (`noctis theme`, `noctis wallpaper`)
-- **Developer Layer**: Added comprehensive development tools (Neovim, tmux, fzf, etc.)
-- **Multiple Color Schemes**: Support for various color schemes via wallust engine
-- **Enhanced Documentation**: Updated documentation covering all new features
-
-### Improvements
-
-- **Quickshell Integration**: Refactored with new modules and improved performance
-- **Installation Process**: Enhanced safety and user feedback
-- **Package Resolution**: Improved deduplication and conflict resolution
-- **Backup System**: Better retention options and restoration process
-
-### Fixes
-
-- **Backup Restoration**: Resolved issues with backup restoration during updates
-- **Keybinding Conflicts**: Fixed conflicts in certain configurations  
-- **Theme Application**: Corrected theme application for newer Firefox versions
-- **Custom App Handling**: Improved custom app installation process
-
-## v1.0.0 - June 10, 2026
-
-### Highlights
-
-Initial stable release of Noctis-Hypr with full feature set and robust installation system.
-
-### Core Features
-
-- **Declarative Configuration**: Package sets defined as data (TOML files)
-- **Composable System**: Combine base profiles with optional layers without conflicts
-- **Safe Installation**: Automatic backup creation before changes
-- **Reversible Uninstall**: Easy restoration of previous configurations
-- **Quickshell Integration**: Bar, launcher, notifications, OSD, lock, power menu, dashboard
-
-### Profiles and Layers
-
-- **Minimal Profile**: Essential packages only (Hyprland, Quickshell, Kitty, awww, Rofi)
-- **Full Profile**: Complete Noctis experience with theming, shell tooling, media, file management
-- **Gaming Layer**: GameMode, MangoHud, Steam
-- **AI Layer**: Ollama (local AI backend)
-
-### Key Components
-
-- **Window Management**: Full Hyprland functionality with workspace switching and window controls
-- **Bar System**: Left-side vertical bar with workspaces, active window, tray, clock, status icons
-- **Launcher**: Unified search interface with multiple modes for apps, clipboard, emoji, windows, wallpaper
-- **Notifications**: Mako-style popups in top-right corner  
-- **OSD**: Volume/mic/brightness popups on change
-- **Lock Screen**: Real PAM authentication via `swaylock`
-- **Power Menu**: Lock, suspend, log out, hibernate, reboot, shut down
-
-### Installation System
-
-- **Interactive Wizard**: Guided setup for profile, layers, and theme selection
-- **Automated Installation**: Command-line flags for scripted installations
-- **Dry-run Mode**: Preview installation without making changes
-- **Backup Management**: Automatic snapshots before changes
-- **Update Handling**: Detection and re-resolution of upstream changes
-
-## v0.1.0 - May 1, 2026
-
-### Initial Development Release
-
-This was the first development release that established the core architecture and basic functionality.
-
-### Features
-
-- **Basic Repository Structure**: Core directory layout and file organization
-- **Initial Documentation**: Basic README with installation instructions
-- **Core Profiles**: Minimal and full profile definitions
-- **Gaming Layer**: Initial implementation of GameMode and MangoHud support
-- **Quickshell Integration**: Foundation for bar, launcher, and notification system
-
-### Development Focus
-
-- **Architecture Design**: Declarative configuration approach using TOML files
-- **Installation Logic**: Basic installation and uninstallation scripts
-- **Backup System**: Initial backup creation and restoration process
-- **Testing Framework**: Basic test suite for core functionality
-
-## v0.0.1 - April 15, 2026
-
-### Project Initialization
-
-The very first version that established the project structure and initial concept.
-
-### Features
-
-- **Repository Setup**: Basic Git repository with standard files
-- **Initial Documentation**: README outlining project goals and vision
-- **Core Directory Structure**: Foundation for configuration files and scripts
-- **Basic Scripts**: Initial installation and uninstallation scripts
-- **Concept Documentation**: Initial documentation outlining the project's philosophy
-
-### Development Approach
-
-- **Minimal Implementation**: Focused on core functionality first
-- **Modular Design**: Planning for profiles, layers, and extensibility
-- **Safety First**: Emphasis on safe installation and easy uninstallation
-- **Community Focus**: Designed to be easily extensible by users
-
-## Roadmap Status
-
-### Completed Milestones
-
-1. **Identity System** - Replaced Pywal with wallust engine for color generation  
-2. **Quickshell Shell** - Complete replacement of Waybar, Mako, Swaylock, and Rofi
-3. **Gaming Profile** - Performance mode toggle and MangoHud integration
-4. **Dev Environment** - Terminal and editor tooling integration
-5. **Theming Architecture** - Complete theming system with CLI commands
-
-### Upcoming Features
-
-1. **Settings CLI** - Real `noctis doctor` drift check and GTK4 welcome window  
-2. **Maintenance Tooling** - Versioning, migrations, and CI integration
-3. **Advanced Gaming** - Performance profiles and Proton/Steam polish
-4. **AI Workflow Integration** - Deeper AI CLI workflow integration on top of the `ai` layer
-
-These release notes provide a comprehensive overview of Noctis-Hypr's evolution from initial concept to a fully-featured, stable system with rich documentation.
+Version tracking (a `VERSION` file plus CI) was only added at the 0.9.0 bump; everything before that was iterative development under the **Noctis-Hypr** name — retiring Waybar/Mako/Rofi in favor of the hand-vendored Quickshell shell (launcher, notifications, OSD, lock screen, session/power menu, dashboard), building out the `aphotic`/`noctis` CLI, and the original theme/wallust integration. There's no clean version-by-version breakdown for this period; see the [full commit history](https://github.com/T-Crypt/Aphotic-Hypr/commits/main) if you want the real detail.

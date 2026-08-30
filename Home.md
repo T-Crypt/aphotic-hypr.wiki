@@ -16,6 +16,7 @@ The visible layer is a single hand-vendored [Quickshell](https://quickshell.org)
 - [Installation Guide](Installation) — full flag reference, updating, uninstalling
 - [Profiles & Layers](Profiles-and-Layers) — what each base profile and layer actually installs
 - [Supported Features](Supported-Features) — the full feature list
+- [Agent Graph](Agent-Graph) — the live agentic-workflow visualizer, how the opt-in works, what's collected
 - [Architecture](Architecture) — how the repo is laid out
 - [Theming](Theming) — how wallpaper-driven color generation works
 - [Keybindings](Keybindings) — every default shortcut
