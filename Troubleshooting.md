@@ -1,169 +1,135 @@
 # Troubleshooting
 
-This page covers common issues and solutions when using Noctis-Hypr.
+This page covers common issues and how to resolve them. For general questions, see [FAQ](FAQ); for command syntax, see [CLI Reference](CLI-Reference).
 
 ## Installation Issues
 
-### "Permission denied" errors during installation
+### "Permission denied" running `./install.sh`
 
-**Cause**: Missing execute permissions on install script
-**Solution**: 
+**Cause**: Missing execute permission.
+**Solution**:
 ```bash
 chmod +x install.sh
 ```
 
 ### Package installation failures
 
-**Cause**: AUR helper not detected or network issues
-**Solution**: 
-1. Ensure you have an AUR helper installed (yay, paru, etc.)
-2. Check your internet connection
-3. Run with `--no-backup` flag if backup creation is causing issues
-4. Try running `./install.sh --dry-run` first to see what would be installed
+**Cause**: No AUR helper detected, or a network issue.
+**Solution**:
+1. Make sure an AUR helper (`yay` or `paru`) is installed — Aphotic detects but doesn't install one for you.
+2. Check your internet connection.
+3. Run `./install.sh --dry-run` first to see the full resolved plan without installing anything.
 
 ### Backup creation failures
 
-**Cause**: Insufficient disk space or permission issues
-**Solution**: 
-1. Check available disk space in your home directory
-2. Ensure you have write permissions to `~/.config-backup/`
-3. Run with `--no-backup` flag if backups aren't needed
+**Cause**: Insufficient disk space, or a permissions issue on the backup directory.
+**Solution**:
+1. Check available disk space in your home directory.
+2. Make sure you have write permission to `~/.config-backup/` — this is where `install.sh`/`uninstall.sh`'s automatic snapshots live (see [Installation](Installation#backup-system) for how this differs from the separate `aphotic backup` CLI).
+3. Pass `--no-backup` to skip the snapshot entirely if you don't need it for this run.
 
 ## Theme Issues
 
-### Firefox not picking up theme
+### Firefox not picking up the theme
 
-**Cause**: Missing Pywalfox extension
-**Solution**: Install the [Pywalfox extension](https://addons.mozilla.org/en-US/firefox/addon/pywalfox/) from the Firefox Add-ons website
+**Cause**: Missing the Pywalfox extension.
+**Solution**: Install [Pywalfox](https://addons.mozilla.org/en-US/firefox/addon/pywalfox/) — Firefox theming depends on it and won't apply without it.
 
 ### Quickshell components not themed properly
 
-**Cause**: Wallust engine not running or color generation failed
-**Solution**: 
-1. Run `noctis theme list` to check available themes
-2. Try manually setting a theme with `noctis theme set <theme-name>`
-3. Check that wallust is installed and working
+**Cause**: `wallust` isn't installed, or color generation failed.
+**Solution**:
+1. `aphotic theme list` — confirms the CLI and theme data are readable.
+2. `aphotic theme set <theme-name>` — try applying one explicitly.
+3. Confirm `wallust` is installed and on `PATH`.
 
 ### Theme cycling not working
 
-**Cause**: Missing state tracking or configuration issues
-**Solution**: 
-1. Verify that `noctis` CLI commands work properly
-2. Check that the theme system is properly initialized
-3. Restart Quickshell with `SUPER+B` if needed
+**Cause**: State tracking or a configuration issue.
+**Solution**:
+1. Confirm `aphotic theme next`/`prev` work from a terminal first, independent of the keybind.
+2. Restart the shell daemon: `SUPER+B` (or `systemctl --user restart aphotic-shell.service`).
 
 ## System Integration Issues
 
 ### Keybindings not working
 
-**Cause**: Hyprland configuration errors or conflicts
-**Solution**: 
-1. Check `~/.config/hypr/keybinds.lua` for syntax errors
-2. Verify that custom.lua is not conflicting with default bindings
-3. Restart Hyprland (`SUPER+Shift+Q`) to reload configuration
+**Cause**: A syntax error in Hyprland's Lua config, or a conflicting bind.
+**Solution**:
+1. Check `Configs/hypr/keybinds.lua` (and your own `~/.config/hypr/custom.lua`, which is never touched by the installer — see [Contributing](Contributing)) for syntax errors.
+2. Reload Hyprland's config: `hyprctl reload`, or `aphotic reload --full` to reload both Hyprland and the Quickshell shell in one step (see [CLI Reference](CLI-Reference)).
 
 ### Quickshell not launching properly
 
-**Cause**: Missing dependencies or incorrect installation
-**Solution**: 
-1. Ensure all required packages are installed (check `full` profile)
-2. Verify that the Quickshell components are correctly placed in `Configs/quickshell/noctis/`
-3. Restart Quickshell with `SUPER+B`
+**Cause**: A missing dependency, or an incomplete install.
+**Solution**:
+1. Confirm the packages your profile needs are actually installed (`full` pulls in more than `minimal` — see [Profiles & Layers](Profiles-and-Layers)).
+2. Confirm the shell's QML is present at `Configs/quickshell/aphotic/` in your checkout.
+3. Restart the daemon: `SUPER+B`, or from a terminal: `pkill -x qs && qs -c aphotic` to see errors directly instead of relying on the systemd-supervised restart.
 
 ### Wallpaper changes not applying
 
-**Cause**: awww or wallust not running properly
-**Solution**: 
-1. Check that awww is installed and running
-2. Verify that the wallpaper directory contains valid images
-3. Try manually setting wallpaper with `noctis wallpaper -f <path>`
+**Cause**: `awww` or `wallust` isn't running correctly.
+**Solution**:
+1. Confirm `awww` is installed and its daemon is running.
+2. Confirm the active theme's wallpaper directory actually has image files in it.
+3. Try setting one explicitly: `aphotic wallpaper -f <path>`.
 
 ## Performance Issues
 
-### Slow startup times
+### Slow startup
 
-**Cause**: Too many applications launching at startup
-**Solution**: 
-1. Review your profile and layers combination
-2. Consider using minimal profile for faster startup
-3. Check if any background processes are taking excessive time
+**Cause**: A heavier profile/layer combination than your hardware needs.
+**Solution**:
+1. Review your `aphotic.toml` — a `minimal` profile with only the layers you actually use starts faster than `full` with everything on.
+2. Check for unrelated autostart programs slowing the session, not just Aphotic's own pieces.
 
 ### High CPU usage
 
-**Cause**: Background services or unnecessary processes
-**Solution**: 
-1. Use `htop` to identify high-CPU processes
-2. Review the packages installed in your configuration
-3. Check Quickshell components for resource-heavy operations
+**Cause**: A background service, or a specific Quickshell module doing more work than expected.
+**Solution**:
+1. Use `htop`/`btop` to identify what's actually using CPU — don't assume it's Quickshell without checking.
+2. If it is a Quickshell process, note which module and open an issue (see [Support](Support)) with the details — this is the kind of thing that's actionable to fix upstream, not something to work around blindly.
 
-## Common Commands for Diagnosis
+## Diagnostic Commands
 
-### Check current theme
 ```bash
-noctis theme list
+aphotic doctor              # dependency + config drift check
+aphotic theme list           # confirm theme data is readable
+./install.sh --dry-run       # see the full resolved plan, change nothing
+aphotic ai status            # reachability check for Claude CLI / Ollama, if the ai layer is on
+cat install.log              # the installer's own log, at the repo root
 ```
 
-### Check wallpaper status  
-```bash
-noctis wallpaper --status
-```
+## Recovery
 
-### Verify installation
-```bash
-./install.sh --dry-run
-```
+### Restore your pre-install/pre-update configs
 
-### View logs
-```bash
-cat install.log
-```
-
-## Recovery Options
-
-### Restore from backup
-If something goes wrong, use the uninstall script:
 ```bash
 ./uninstall.sh
 ```
-This will restore your most recent backup automatically.
+
+Restores your most recent automatic snapshot from `~/.config-backup/` — see [Installation](Installation#backup-system).
 
 ### Reinstall cleanly
-To start fresh:
-1. Backup any custom configurations you want to keep
-2. Remove the repository: `rm -rf Noctis-Hypr`
-3. Clone again and reinstall
 
-### Debug installation
-Run with verbose output to see detailed progress:
-```bash
-./install.sh --verbose
-```
+1. Back up anything you want to keep manually first — your own `~/.config/hypr/custom.lua`, any `Configs/awww/<theme>/` art you added, etc.
+2. Remove your local checkout: `rm -rf Aphotic-Hypr`
+3. Clone again and run `./install.sh`.
 
-## Environment-specific Issues
+## Reporting an Issue
 
-### Arch Linux specific issues
+When you open a [GitHub Issue](https://github.com/T-Crypt/Aphotic-Hypr/issues), include:
+- Your theme and profile/layers combination
+- Your GPU (NVIDIA specifics matter — several code paths branch on it)
+- The actual error output, not just "it doesn't work"
+- Steps to reproduce
 
-**Cause**: Repository or package availability problems
-**Solution**: 
-1. Ensure your system is up-to-date: `sudo pacman -Syu`
-2. Verify that AUR helpers are working properly
-3. Check that required repositories (extra, community) are enabled
+See [Support](Support) for more on this.
 
-### Hyprland version compatibility
+## See also
 
-**Cause**: Newer/older Hyprland versions causing incompatibilities
-**Solution**: 
-1. Ensure you're using a supported Hyprland version
-2. Check for any breaking changes in recent releases
-3. Consider updating to the latest stable version
-
-## Reporting Issues
-
-When reporting issues, include:
-- Your profile and layers combination
-- Error messages from installation or runtime  
-- System information (Arch Linux version, Hyprland version)
-- Steps to reproduce the issue
-- Any customizations you've made
-
-This information helps in diagnosing problems more quickly and providing better solutions.
+- [FAQ](FAQ) — quick questions
+- [Installation](Installation) — the two backup systems, flags, updating
+- [CLI Reference](CLI-Reference) — every `aphotic` command
+- [Support](Support) — how to get help beyond this page

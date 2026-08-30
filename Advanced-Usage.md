@@ -1,227 +1,89 @@
 # Advanced Usage
 
-This page covers advanced features and customization options for experienced users of Noctis-Hypr.
+Real workflows and customization points for people who already have Aphotic installed and want to push past the defaults. For basic setup, see [Installation](Installation); for the full command list, see [CLI Reference](CLI-Reference).
 
-## Custom Configuration Files
+## Custom Hyprland Config
 
-### Customizing Hyprland Settings
-
-The `~/.config/hypr/custom.lua` file is never overwritten by the installer, making it safe for customizations:
+`~/.config/hypr/custom.lua` is the one file `install.sh` never touches once it exists — a re-run or `aphotic update` won't clobber it. Put your own binds, window rules, or workspace config there:
 
 ```lua
--- Add your own Hyprland bindings here
--- This file is loaded after the main configuration
+-- ~/.config/hypr/custom.lua
+bind = $mod, F12, exec, kitty
+bind = , XF86AudioRaiseVolume, exec, pactl set-sink-volume @DEFAULT_SINK@ +5%
+bind = , XF86AudioLowerVolume, exec, pactl set-sink-volume @DEFAULT_SINK@ -5%
 ```
 
-You can add:
-- Custom keybindings
-- Window rules
-- Workspace configurations
-- Additional module configurations
+This is the same protected-file idea as ML4W's `custom.conf` — see the README's [Architecture](https://github.com/T-Crypt/Aphotic-Hypr/blob/main/README.md#architecture) section.
 
-### Extending Quickshell Components
+## Profile + Layer Combinations
 
-Quickshell components can be extended by modifying files in `Configs/quickshell/noctis/`:
-
-- `modules/` - Add or modify existing modules
-- `services/` - Extend service integrations  
-- `components/` - Customize UI primitives
-
-## Advanced Theming
-
-### Creating Custom Themes
-
-To create a custom theme:
-1. Create a new directory in `themes/`
-2. Add your wallpaper files 
-3. Configure color generation settings
-4. Test with `noctis theme set <your-theme-name>`
-
-### Theme State Management
-
-The system tracks:
-- Current theme name and wallpaper path
-- Last used color schemes  
-- Theme switching history
-- Wallpaper directory structure
-
-Use `noctis` CLI commands to manage this state effectively.
-
-## Performance Optimization
-
-### Package Selection Strategy
-
-Choose packages based on your usage patterns:
+A profile picks the base package set, layers add on top, and any combination is valid:
 
 ```bash
-# For minimal usage (developer focused)
+# Lean coding box
 ./install.sh --profile minimal --with dev
 
-# For gaming focus  
-./install.sh --profile full --with gaming
+# Daily driver: full desktop, game-mode-ready, dev tools on top
+./install.sh --profile full --with gaming,dev
 
-# For AI workloads
+# AI workbench: local model backend plus the agent tooling it unlocks
 ./install.sh --profile full --with ai
+
+# Everything, including the default exploit bundle (recon+web+network)
+./install.sh --profile full --with gaming,dev,ai,exploit --accept-exploit-disclaimer
 ```
 
-### Resource Management
+Layers dedupe against the base and each other, so stacking several is always safe to try. See [Profiles & Layers](Profiles-and-Layers) for what each one actually installs, and [Security](Security) for the `exploit` layer's disclaimer requirement.
 
-Monitor resource usage with:
-- `htop` for system monitoring
-- `btop` for detailed resource visualization (included in `full` profile)
-- Quickshell performance metrics through the dashboard
+## Scripting the CLI
 
-## Automation and Scripting
-
-### Using the CLI Tools
-
-The `noctis` command provides powerful automation capabilities:
+`aphotic` is a real dispatcher meant to be scripted against, not just typed interactively:
 
 ```bash
-# Batch operations
-noctis theme set dark
-noctis wallpaper --random
-noctis scheme set -n solarized
+# Theme + wallpaper together
+aphotic theme set gruvbox
+aphotic wallpaper --random
 
-# Integration with other scripts
-noctis shell "notify-send 'Theme changed' 'New theme applied'"
+# Fire a notification from a script
+aphotic shell "notify-send 'Build finished' 'All tests passed'"
 ```
 
-### Custom Scripts
+Full flag reference for every subcommand: [CLI Reference](CLI-Reference).
 
-Create custom scripts in `~/.local/bin/` that integrate with Noctis:
+## Theming
 
-```bash
-#!/bin/bash
-# Example: backup current theme and wallpaper
-echo "Current theme: $(noctis theme list | grep '*')"
-echo "Current wallpaper: $(noctis wallpaper --status)"
-```
-
-## Development Environment Setup
-
-### Dev Layer Integration
-
-The `dev` layer provides comprehensive development tools:
-
-- Neovim with plugins
-- tmux for terminal multiplexing  
-- fzf for fuzzy finding
-- ripgrep for fast searching
-- fd for file finding
-- lazygit for Git interface
-
-### AI Layer Integration
-
-The `ai` layer sets up local AI capabilities:
-
-- Ollama for running LLMs locally
-- Integration points for AI workflows
-- Command-line tools for interacting with local models
-
-## Advanced Keybinding Customization
-
-### Adding Custom Bindings
-
-To add custom keybindings, edit `~/.config/hypr/custom.lua`:
-
-```lua
--- Example: Add a custom binding for launching a specific app
-bind = $mod, Return, exec, kitty
-```
-
-### Modifying Launcher Modes
-
-The launcher supports multiple modes through prefixes:
-- No prefix: Applications
-- `>`: Clipboard history  
-- `:`: Emoji picker
-- `/`: Window switching
-- `~`: Wallpaper selection
-
-You can extend or modify these behaviors by editing the Quickshell configuration.
+Custom themes, the wallust pipeline, and per-app integration details (Firefox, VS Code, GTK) all live on [Theming](Theming) — this page won't duplicate that.
 
 ## Backup and Recovery
 
-### Advanced Backup Management
-
-The system maintains multiple backup levels:
-1. Timestamped backups in `~/.config-backup/`
-2. Configuration tracking via `noctis.toml` 
-3. State preservation between installations
-
-### Emergency Recovery
-
-In case of issues:
-1. Use `./uninstall.sh` to restore the most recent backup
-2. Check `install.log` for detailed error information  
-3. Reinstall with `--no-backup` flag if backup restoration fails
-
-## Integration Points
-
-### Third-Party Tool Integration
-
-Noctis-Hypr integrates with various tools:
-- Firefox via Pywalfox extension
-- VS Code theming support
-- GTK theme support (in progress)
-- Media players through playerctl
-
-### API Access
-
-The system provides programmatic access through:
-- `noctis` CLI commands
-- Quickshell IPC interface  
-- Configuration file APIs
-
-## Troubleshooting Advanced Issues
-
-### Debugging Installation Problems
-
-Use these debugging techniques:
+Aphotic has two separate backup mechanisms — automatic installer snapshots (`~/.config-backup/`, restored by `./uninstall.sh`) and the manual `aphotic backup` CLI (`~/.local/state/aphotic/backups/`). The full distinction and command reference is in [Installation § Backup System](Installation#backup-system); the short version for day-to-day use:
 
 ```bash
-# Check what would be installed without making changes
-./install.sh --dry-run
-
-# Run with verbose output for detailed information
-./install.sh --verbose
-
-# Check configuration files for syntax errors
-cat noctis.toml
+aphotic backup create --label before-experiment
+aphotic backup list
+aphotic backup revert <id>
 ```
 
-### Performance Profiling
+`aphotic backup revert` snapshots your current state first, so a revert is itself always reversible.
 
-Monitor performance using:
-- Built-in system tools (`htop`, `btop`)
-- Quickshell dashboard metrics  
-- Custom logging in scripts
+## Terminal Games
 
-## Community Contributions
+Three small games ship with the CLI, each persisting stats to `~/.local/state/aphotic/game-scores.json`:
 
-### Extending Functionality
+```bash
+aphotic play snake
+aphotic play hangman
+aphotic play guess
+```
 
-You can extend Noctis-Hypr by:
-1. Creating new layers for specific use cases
-2. Developing custom themes  
-3. Contributing to the core system improvements
-4. Sharing your configurations with the community
+## Troubleshooting
 
-### Best Practices
+For anything not covered above — install failures, theme not applying, keybindings not firing — see [Troubleshooting](Troubleshooting) and the [FAQ](FAQ) first; both are kept current with real known issues rather than duplicated here.
 
-When extending the system:
-- Maintain compatibility with existing profiles and layers
-- Follow the existing code style and conventions
-- Document your changes clearly
-- Test thoroughly before sharing
+## See also
 
-## Future Roadmap Integration
-
-The system is designed to accommodate planned features:
-- Enhanced gaming profile with performance modes
-- More advanced AI workflow integration  
-- Improved theming architecture
-- Better maintenance tooling
-
-These features will integrate seamlessly with existing installations.
+- [CLI Reference](CLI-Reference)
+- [Installation](Installation)
+- [Theming](Theming)
+- [Profiles & Layers](Profiles-and-Layers)
+- [Troubleshooting](Troubleshooting)

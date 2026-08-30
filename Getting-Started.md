@@ -138,7 +138,7 @@ Restores your most recent backup. Add `--purge-packages` to also remove what you
 2. **Try different profile/layer combinations** — profiles and layers are just TOML, nothing stops you from forking one.
 3. **Learn the keybindings** — see [Keybindings](Keybindings) for the complete reference.
 4. **Explore Settings** (<kbd>Super</kbd>+<kbd>I</kbd>) — every category is worth a look, especially Personalization and Bar.
-5. **Contribute** — see [Contributing](Contributing) and [Development Guide](Development-Guide).
+5. **Contribute** — see [Contributing](Contributing).
 
 ## Troubleshooting
 

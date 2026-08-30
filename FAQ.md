@@ -1,49 +1,42 @@
 # Frequently Asked Questions
 
+Quick answers to the questions that actually come up. For deep dives, follow the links instead of expecting the answer here.
+
+> Aphotic was previously known as **Noctis-Hypr**.
+
 ## General
 
-### What is Noctis-Hypr?
+### What is Aphotic-Hypr?
 
-Noctis-Hypr is a modern, declarative Hyprland dotfiles collection built for three distinct identities:
-- Developer environment  
-- Gaming rig
-- AI-assisted workflow
+A Hyprland desktop built for four identities at once — developer environment, gaming rig, AI-assisted workflow, and security research box — on top of a minimalist tiling foundation. See [Supported Features](Supported-Features) for everything that ships, or [Profiles & Layers](Profiles-and-Layers) for how you pick which identities you actually want.
 
-It provides a minimalist foundation that can be customized and extended through profiles and layers without losing its core design principles.
+### Why use Aphotic instead of another rice?
 
-### Why use Noctis-Hypr?
+Most rices are a snapshot you copy over your own config and hope for the best. Aphotic is built to keep moving: package sets are declarative TOML (not bash arrays buried in a script), profiles and layers compose instead of forcing one fixed setup, every install snapshots your configs first, `--dry-run` shows the entire plan before anything touches your system, and `./uninstall.sh` reverses it. See [Design Principles](Design-Principles) for the full reasoning.
 
-Noctis-Hypr was designed to keep moving - unlike many rice setups that are snapshots of configurations you copy over, Noctis is built with:
+### Is Aphotic-Hypr only for Arch Linux?
 
-- **Declarative, not hardcoded** - Package sets live as data (TOML files), not as bash arrays
-- **Composable, not monolithic** - Combine base profiles with optional layers without conflicts  
-- **Safe to run twice** - Every install is snapshotted before changes
-- **Honest about what it will do** - `--dry-run` shows full install plan before touching anything
-- **Reversible** - Easy uninstallation that restores your previous setup
-
-### Is Noctis-Hypr only for Arch Linux?
-
-Yes, Noctis-Hypr is designed specifically for Arch Linux and AUR packages. It hasn't been tested on other distributions and no distro branching is planned.
+Yes. It assumes an Arch/AUR base throughout the installer and hasn't been tested on other distributions — no distro branching is planned. See [Compatibility](Compatibility) for exactly what is and isn't supported.
 
 ## Installation
 
 ### Can I run this on top of an existing Hyprland setup?
 
-Yes. The installer snapshots your existing configs before touching anything (unless you pass `--no-backup`), and `./uninstall.sh` restores the most recent snapshot if you want to back out.
+Yes. The installer snapshots your existing configs before touching anything (unless you pass `--no-backup`), and `./uninstall.sh` restores that snapshot if you want to back out. At the "Deploying configs" step it asks whether to actually copy `Configs/` over `~/.config/` — answer yes, or packages install but your Hyprland config stays untouched. See [Installation](Installation).
 
 ### What if I only want a subset of what `full` installs?
 
-You can start from `minimal` and add only the layers you want, or edit `profiles/custom_apps.lst` before installing. Profiles and layers are just TOML - nothing stops you from forking one to fit exactly what you need.
+Start from `minimal` and add only the layers you want, or edit `profiles/custom_apps.lst` before installing. Profiles and layers are just TOML — nothing stops you from forking one to fit exactly what you need. See [Profiles & Layers](Profiles-and-Layers).
 
-### How do I update Noctis-Hypr?
+### How do I update?
 
 ```bash
-cd Noctis-Hypr
+cd Aphotic-Hypr
 git pull
 ./install.sh
 ```
 
-The installer detects your saved `noctis.toml` and re-resolves your profile/layers against any changes upstream, snapshotting your current configs first exactly as a fresh install would.
+This re-resolves your saved profile/layers against any upstream changes and snapshots your configs first, same as a fresh install. Once installed, `aphotic update` does the same thing from anywhere. See [Installation](Installation#updating) for the config-only fast path (`--config-only`) that skips packages entirely.
 
 ### How do I uninstall?
 
@@ -51,93 +44,67 @@ The installer detects your saved `noctis.toml` and re-resolves your profile/laye
 ./uninstall.sh
 ```
 
-This restores your most recent backup. Pass `--purge-packages` if you also want it to remove everything your profile installed (behind its own separate confirmation).
+This restores your most recent backup. Add `--purge-packages` if you also want it to remove everything your profile installed (behind its own separate confirmation).
 
 ## Configuration
 
 ### How does the profile/layer system work?
 
-A **profile** is the base package set (`minimal` or `full`). A **layer** is an optional add-on merged on top (`gaming`, `dev`, `ai`). 
-
-You can combine any number of layers with a single profile. For example:
-- `minimal` + `dev` = lean coding box  
-- `full` + `gaming` + `dev` = daily driver with gaming capabilities
+A **profile** (`minimal` or `full`) is the base package set; a **layer** (`gaming`, `dev`, `ai`, `exploit` and its sublayers) is an optional add-on merged on top. See [Profiles & Layers](Profiles-and-Layers) for the full breakdown.
 
 ### What are custom apps?
 
-Custom apps live in `profiles/custom_apps.lst`. These are automatically folded into the resolved package list during installation, so you don't need a separate prompt.
+Anything listed in `profiles/custom_apps.lst` is folded into the resolved package list automatically at install time — no separate prompt needed.
 
 ### How do I customize keybindings?
 
-Custom keybindings can be added by editing `~/.config/hypr/custom.lua`. This file is never overwritten by the installer, so you can safely add your own bindings without them being lost during updates or re-runs.
+Add your own bindings to `~/.config/hypr/custom.lua`. The installer never overwrites this file once it exists, so your customizations survive updates and re-runs. See [Keybindings](Keybindings) for the full default reference.
 
 ## Theming
 
 ### Why isn't Firefox picking up my theme?
 
-Firefox theming depends on the [Pywalfox extension](https://addons.mozilla.org/en-US/firefox/addon/pywalfox/). Install this extension for Firefox theming to work.
+Firefox theming depends on the [Pywalfox extension](https://addons.mozilla.org/en-US/firefox/addon/pywalfox/) — install it and reload Firefox.
 
 ### How do I switch themes?
 
-You can switch themes using the CLI:
 ```bash
-noctis theme list          # List available themes
-noctis theme set <name>    # Apply specific theme
-noctis theme next          # Cycle to next theme
-noctis theme prev          # Cycle to previous theme
+aphotic theme list          # list available themes
+aphotic theme set <name>    # apply a specific theme
+aphotic theme next / prev   # cycle themes, or Super+./,
 ```
+
+See [Theming](Theming) for how the palette is actually generated from your wallpaper and applied across the stack.
 
 ## Features
 
-### What are terminal games?
+### What are the terminal games?
 
-Noctis includes some fun terminal-based games accessible through the `noctis play` command:
-- **Hangman**: Classic word-guessing game
-- **Snake**: Control a snake to eat food and grow longer  
-- **Number Guessing**: Try to guess a randomly generated number
-
-Play them with:
 ```bash
-noctis play hangman
-noctis play snake
-noctis play guess
+aphotic play hangman
+aphotic play snake
+aphotic play guess
 ```
+
+Three small games built into the `aphotic` CLI, each tracking its own stats in `~/.local/state/aphotic/game-scores.json`. See [CLI Reference](CLI-Reference) for every other command.
 
 ## Development
 
 ### How can I contribute?
 
-Contributions are welcome! The project is hosted on GitHub at [T-Crypt/Noctis-Hypr](https://github.com/T-Crypt/Noctis-Hypr). Feel free to submit issues, pull requests, or feature suggestions.
+The project is hosted at [T-Crypt/Aphotic-Hypr](https://github.com/T-Crypt/Aphotic-Hypr) — issues, pull requests, and feature suggestions are all welcome there. See [Contributing](Contributing).
 
 ### Are there any planned features?
 
-The roadmap includes:
-- Gaming profile with performance-mode toggle and MangoHud integration
-- Enhanced dev environment with deeper terminal and editor tooling  
-- Better theming architecture with directory-per-theme wallpaper sets
-- Settings CLI with `noctis doctor` drift check and GTK4 welcome window
-- Maintenance tooling for versioning, migrations, and CI
+See the README's [Roadmap](https://github.com/T-Crypt/Aphotic-Hypr/blob/main/README.md#roadmap) for what's currently open, or [Project Status](Project-Status) for shipped-vs-open at a glance.
 
-## Performance
+## See also
 
-### Is Noctis-Hypr resource-heavy?
-
-Noctis-Hypr is designed to be lightweight while providing a rich experience. The default `minimal` profile uses fewer resources, while the `full` profile includes more features that may require additional system resources.
-
-### Why does the installer take so long?
-
-The installation process can take time because:
-- It needs to resolve profiles and layers
-- It snapshots your current configuration before making changes  
-- It installs packages from AUR (which can be time-consuming)
-- It generates themes from wallpapers
-
-## Compatibility
-
-### What Hyprland versions are supported?
-
-Noctis-Hypr works with recent stable versions of Hyprland. The installer will work with the version that's available in your system's repositories.
-
-### Are there any known conflicts?
-
-The system is designed to be compatible with standard Hyprland setups, but customizations in `custom.lua` might conflict with some default behavior. The installer preserves this file and won't overwrite it.
+- [Supported Features](Supported-Features) — everything shipped, at a glance
+- [Installation](Installation) — the full install/update/uninstall walkthrough
+- [Profiles & Layers](Profiles-and-Layers) — the base-profile/layer merge system in detail
+- [Theming](Theming) — the wallust pipeline and `theme.toml` schema
+- [Compatibility](Compatibility) — supported distros, GPUs, and known limitations
+- [CLI Reference](CLI-Reference) — every `aphotic` command
+- [Troubleshooting](Troubleshooting) — debugging installation and runtime issues
+- [Security](Security) — the `exploit` layer's authorized-use disclaimer

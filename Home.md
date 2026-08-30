@@ -12,27 +12,35 @@ The visible layer is a single hand-vendored [Quickshell](https://quickshell.org)
 
 ## Quick Links
 
+**Start here**
 - [Getting Started](Getting-Started) — install and take your first steps
-- [Installation Guide](Installation) — full flag reference, updating, uninstalling
+- [Installation](Installation) — full flag reference, updating, uninstalling, the backup system
 - [Profiles & Layers](Profiles-and-Layers) — what each base profile and layer actually installs
+
+**Using Aphotic**
 - [Supported Features](Supported-Features) — the full feature list
 - [Command Center](Command-Center) — the `Super+D` dashboard overlay, tab by tab
 - [Bar Styles](Bar-Styles) — the four swappable bar styles, per-style options
 - [Agent Graph](Agent-Graph) — the live agentic-workflow visualizer, how the opt-in works, what's collected
-- [CLI Reference](CLI-Reference) — every `aphotic` command
-- [Architecture](Architecture) — how the repo is laid out
 - [Theming](Theming) — how wallpaper-driven color generation works
 - [Keybindings](Keybindings) — every default shortcut
-- [FAQ](FAQ) / [FAQ Technical](FAQ-Technical) — common questions
-- [Troubleshooting](Troubleshooting) — when something doesn't work
+- [CLI Reference](CLI-Reference) — every `aphotic` command
+- [Advanced Usage](Advanced-Usage) — real configurations and workflows
+
+**Reference**
+- [Architecture](Architecture) — how the repo is laid out
 - [Compatibility](Compatibility) — what Aphotic does and doesn't support
-- [Security](Security) — the `exploit` layer, disclaimers, and what's collected (nothing)
-- [Development Guide](Development-Guide) / [Contributing](Contributing) — working on Aphotic itself
+- [Security](Security) — the `exploit` layer, disclaimers, and what's actually collected
 - [Design Principles](Design-Principles) — the philosophy behind the decisions
-- [Examples](Examples) / [Advanced Usage](Advanced-Usage) — real configurations and workflows
-- [Release Notes](Release-Notes) / [Changelog](Changelog) — what shipped when
+- [Release Notes](Release-Notes) — what shipped, by version
+
+**Help & contributing**
+- [FAQ](FAQ) — common questions
+- [Troubleshooting](Troubleshooting) — when something doesn't work
+- [Support](Support) — how to get help
+- [Contributing](Contributing) — working on Aphotic itself
+- [Resources](Resources) — credits and related projects
 - [Project Status](Project-Status) — where things stand right now
-- [Resources](Resources) / [Support](Support) — links and where to get help
 
 ## The four identities
 

@@ -1,100 +1,89 @@
 # Contributing
 
-We welcome contributions to Noctis-Hypr! This project is built for the community and thrives on user feedback and improvements.
+Aphotic-Hypr is a full custom Quickshell desktop environment for Hyprland — bar,
+launcher, notifications, OSD, lock, session menu, dashboard, and area picker are
+all first-party, not wrappers around third-party tools. Contributions are
+welcome, but should fit the conventions already established so the project
+stays uniform as more hands touch it.
 
-## How to Contribute
+## Getting started
 
-### Reporting Issues
+```bash
+git clone https://github.com/T-Crypt/Aphotic-Hypr.git
+cd Aphotic-Hypr
+```
 
-If you find a bug or have a feature request:
+For where the pieces live — `install.sh`, `profiles/`, `Configs/`, the
+Quickshell shell's internal layout — see [Architecture](Architecture) rather
+than re-deriving it from the tree; it's covered there in depth.
 
-1. Check if the issue has already been reported in the [GitHub Issues](https://github.com/T-Crypt/Noctis-Hypr/issues)
-2. Create a new issue with a clear description of the problem
-3. Include steps to reproduce (if it's a bug)
-4. Add your system information (Arch Linux version, Hyprland version)
+A typical contribution is a short-lived feature branch off `main` (e.g.
+`fix/short-description`), opened as a pull request. `main` is protected —
+all changes land through review with CI (tests, shellcheck, bash-syntax,
+CodeQL) required to pass before merge. Changes touching `install.sh` or a
+systemd unit also need a real run on the project's dev VM before merging,
+on top of CI.
 
-### Submitting Pull Requests
+## Reporting issues
 
-1. Fork the repository
-2. Create a feature branch from `main`
-3. Make your changes following the project's coding conventions
-4. Write clear commit messages
-5. Submit a pull request with a detailed description of your changes
+1. Check if it's already reported in [GitHub Issues](https://github.com/T-Crypt/Aphotic-Hypr/issues).
+2. Open a new issue with a clear description and, for bugs, steps to reproduce.
+3. Include your system info (Arch version, Hyprland version).
 
-## Code Style Guidelines
+## Full conventions
 
-### PowerShell Scripts (if any)
+The detailed, authoritative rules — branch model, QML module conventions,
+`aphotic` CLI conventions, installer conventions, verification steps, and
+scope boundaries — live in one place only:
+[`CONTRIBUTING.md`](https://github.com/T-Crypt/Aphotic-Hypr/blob/main/CONTRIBUTING.md)
+in the repo. Read it before opening a PR. In short, it covers:
 
-- Use 2-space indentation
-- Follow approved verb-noun naming for functions (Get-, Set-, New-, etc.)
-- Comments should explain *why*, not *what*
-- Add synopsis/parameter blocks on any script meant to be reused
+- **Branch model** — feature branches off `main`, PR-gated, CI-enforced; no
+  separate staging branch.
+- **Module conventions (QML)** — singleton/component split, `qmldir` wiring,
+  the IPC-toggle pattern for overlays, and the `Tokens`/`Config`/`Settings`
+  layering (don't invent a parallel config or token system).
+- **CLI conventions** — one file per `aphotic` subcommand, shared
+  `globalcontrol.sh` helpers, and the shared three-way theme/wallpaper/scheme
+  state contract.
+- **Installer conventions** — `install.sh` must stay idempotent, new shell
+  dependencies go in both `profiles/base/full.toml` and `minimal.toml`, and
+  install/uninstall/CLI changes need a test under `tests/`.
+- **Live verification** — this project verifies against a running shell
+  (`qs -c aphotic` restart, log check, `grim` screenshot for visual changes),
+  not just "it parses."
+- **Scope boundaries** — Arch/AUR-only, no fingerprint/face auth, no native
+  C++ plugin dependencies.
 
-### Bash Scripts
+## Adding new pieces
 
-- Follow the existing code style in the project
-- Use descriptive variable names
-- Include proper error handling with `set -euo pipefail`
-- Document complex logic with comments
+A few things that aren't covered by `CONTRIBUTING.md` because they're more
+"where does this go" than "what's the convention":
 
-### Documentation
+- **New theme** — a directory under `~/.config/awww/<name>/` with a
+  `theme.toml` manifest and one or more wallpapers; every field is a pin with
+  a sane fallback, so a theme only needs to declare what it wants different
+  from the default. See
+  [`themes/THEME_SPEC.md`](https://github.com/T-Crypt/Aphotic-Hypr/blob/main/themes/THEME_SPEC.md)
+  for the full contract and [Theming](Theming) for the generation pipeline.
+- **New profile** — add `profiles/base/<name>.toml` following the shape of
+  `minimal.toml`/`full.toml`. See [Profiles & Layers](Profiles-and-Layers).
+- **New layer** — add `profiles/layers/<name>.toml`; layers are additive and
+  deduplicate automatically against the base profile and each other.
+- **New `aphotic` command** — add
+  `Configs/.local/lib/aphotic/commands/cmd_<name>.sh`; it's auto-discovered
+  from its `@cmd`/`@cmd.desc`/`@cmd.group`/`@cmd.opt` header annotations, no
+  registration step needed. Commands with their own sub-verbs (like `play`)
+  use a `commands/<name>/` subdirectory instead — see
+  [CLI Reference](CLI-Reference).
 
-- Keep documentation clear and concise
-- Update relevant wiki pages when changing functionality
-- Examples should be runnable and correct
+## See also
 
-## Development Workflow
+- [Architecture](Architecture) — repo layout and how installation resolves a plan.
+- [CLI Reference](CLI-Reference) — the full `aphotic` command surface.
+- [Profiles & Layers](Profiles-and-Layers) — what each profile/layer installs.
+- [Theming](Theming) — the wallust-driven color pipeline.
+- [Getting Started](Getting-Started) — the user-facing install walkthrough.
 
-1. **Clone the repository**:
-   ```bash
-   git clone https://github.com/T-Crypt/Noctis-Hypr.git
-   cd Noctis-Hypr
-   ```
-
-2. **Create a feature branch**:
-   ```bash
-   git checkout -b feature/your-feature-name
-   ```
-
-3. **Make your changes**:
-   - Update code or documentation as needed
-   - Test your changes thoroughly
-
-4. **Submit a pull request**:
-   - Describe what your changes do
-   - Reference any related issues
-   - Include before/after examples if applicable
-
-## Testing
-
-Before submitting a pull request, make sure to:
-
-1. Test installation with different profile/layer combinations
-2. Verify that existing functionality still works
-3. Check that the `--dry-run` flag works correctly
-4. Ensure backups and uninstallation work as expected
-
-## License
-
-By contributing to Noctis-Hypr, you agree that your contributions will be licensed under the same license as the project (typically MIT or similar).
-
-## Community Guidelines
-
-- Be respectful and constructive in all interactions
-- Follow the project's code of conduct
-- Help others who are new to the project
-- Keep discussions focused on improving the software
-
-## Code of Conduct
-
-We pledge to create a welcoming and inclusive environment for all contributors. We expect all participants to:
-
-- Be respectful and considerate
-- Listen actively to others' viewpoints  
-- Avoid personal attacks or derogatory comments
-- Focus on constructive feedback
-- Support new contributors
-
-## Questions?
-
-If you have questions about contributing, feel free to open an issue or reach out through the GitHub repository. We're happy to help newcomers get started!
+Questions about whether something fits the project's direction are welcome
+as an issue before you write code.
