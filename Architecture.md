@@ -8,7 +8,7 @@ Aphotic's repo mirrors what actually gets installed, plus the machinery that dec
 
 ```
 Aphotic-Hypr/
-├── install.sh / uninstall.sh   Thin orchestrators — wizard or flags in, resolved plan out
+├── install.sh / uninstall.sh   Thin orchestrators: flags (or --opt-in wizard) in, resolved plan out
 ├── aphotic.toml                 Generated on first install: the resolved source of truth
 ├── lib/
 │   ├── install/                 Wizard prompts, AUR helper detection, backups, config linking
@@ -17,19 +17,19 @@ Aphotic-Hypr/
 │   ├── base/                    minimal.toml, full.toml
 │   └── layers/                  gaming.toml, dev.toml, ai.toml, exploit.toml (meta) + exploit-*.toml sublayers
 ├── themes/                      Swappable theme presets (THEME_SPEC.md documents the contract)
-└── Configs/                     Mirrors ~/.config — the configs that actually land on disk
+└── Configs/                     Mirrors ~/.config: the configs that land on disk
     ├── systemd/user/              aphotic-shell.service (Restart=on-failure supervision for qs),
     │                                aphotic-agent-usage.service/.timer, aphotic-sddm-sync.service/.timer
     ├── quickshell/aphotic/        Hand-vendored Quickshell shell (see below)
     │   ├── config/                Tokens/Config/GlobalConfig singletons (hand-written, no native plugin)
     │   ├── services/               Colours (wallust-generated), Audio, Hypr, Players, Notifs, ...
-    │   │   └── ai/                   AiConfig/AiKeys/AiProviders — Command Center's AI Chat + Settings → AI backend
+    │   │   └── ai/                   AiConfig/AiKeys/AiProviders: Command Center's AI Chat + Settings → AI backend
     │   ├── components/             Shared UI primitives (StyledText, MaterialIcon, StateLayer,
     │   │                            SettingsRow/SettingsGroup/SettingsToggleRow/SettingsPresetRow, Logo, ...)
     │   └── modules/                bar/ (+ real popouts), launcher/ (apps/clip/emoji/windows/wallpaper),
     │                                areapicker/, notifications/, osd/, lock/, session/,
-    │                                agentgraph/ (Agent Graph renderer + replay transport, see Agent Graph),
     │                                dashboard/ (Command Center), settings/ (Control Center, 15 panes)
+    │                                -- Agent Graph itself is no longer here, see below
     ├── hypr/                     hyprland.lua, keybinds.lua, custom.lua (never overwritten, see below)
     └── .local/
         ├── bin/aphotic            aphotic CLI entry point, symlinked onto PATH by install.sh
@@ -68,7 +68,7 @@ Every install/update snapshots your current configuration first:
 
 ### `ai` layer wiring
 
-Selecting the `ai` layer is the one case where `install.sh` reaches outside this repo: it merges Claude Code hook entries into `~/.claude/settings.json` (via `jq`, never overwriting hooks you already have) and enables the `aphotic-agent-usage.timer` systemd user unit. De-selecting the layer on a re-run removes exactly the entries it added and disables the timer — nothing is left half-wired. This is what the Agent Graph tab, AI Chat, Intelligence, and the bar's agent icon are gated on; see [Agent Graph](Agent-Graph) for the full contract.
+Selecting the `ai` layer enables the `aphotic-agent-usage.timer` systemd user unit (token-usage aggregation for the bar's agent icon) and installs Ollama + `llmfit`. It does **not** wire any harness's agent hooks anymore — as of the modular plugin architecture (v2.0.0), Claude Code/Codex/OpenCode hook wiring and Agent Graph are each their own opt-in plugin (`claude-hooks`/`codex-hooks`/`opencode-hooks`/`agent-graph`, installed via `aphotic plugin install <name>`), not something `install.sh` touches. See [Agent Graph](Agent-Graph) for that plugin's own contract, and the main README's [Plugin System](https://github.com/T-Crypt/Aphotic-Hypr#plugin-system) section for how the plugin mechanism itself works.
 
 ### Config sync only
 

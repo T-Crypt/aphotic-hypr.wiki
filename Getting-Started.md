@@ -24,7 +24,13 @@ chmod +x install.sh
 ./install.sh
 ```
 
-The interactive wizard walks you through: base profile (`minimal` or `full`), optional layers (`gaming`, `dev`, `ai`, `exploit`), a theme, whether to install the optional Aphotic Assistant (NVIDIA only), and whether to fetch the larger wallpaper pool. If you'd rather skip straight to a specific setup:
+Running with no flags installs the daily-driver setup (`full` profile, no optional layers) with zero prompts — it writes that choice to `aphotic.toml` and you're done. Want the interactive wizard instead (base profile, optional layers, a theme, the optional Aphotic Assistant, the larger wallpaper pool)?
+
+```bash
+./install.sh --opt-in
+```
+
+Or skip straight to a specific setup without any prompts at all:
 
 ```bash
 ./install.sh --profile full --with gaming,dev --dry-run   # preview first
@@ -35,7 +41,7 @@ Full flag reference is on the [Installation](Installation) page — including ho
 
 ### 3. Configuration
 
-Aphotic writes your resolved choices to `aphotic.toml` at the repo root. Every future `./install.sh` or `aphotic update` re-resolves against that file instead of re-asking the wizard.
+Aphotic writes your resolved choices to `aphotic.toml` at the repo root. Every future `./install.sh` or `aphotic update` re-resolves against that file instead of re-asking any questions.
 
 ## Understanding Your Setup
 

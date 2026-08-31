@@ -69,10 +69,19 @@ See [Command Center](Command-Center) for how the AI Chat tab and Settings → AI
 
 ## Build
 
+> The command exists; the ISO doesn't yet. `aphotic iso build` errors out on purpose until a real archiso profile (`packages.x86_64`, `airootfs/`, `profiledef.sh`) exists at `iso/profile/` — nobody has authored one. See [Release Notes](Release-Notes)/[Project Status](Project-Status) for whether that's changed.
+
 | Command | Purpose |
 |---|---|
-| `aphotic iso build --live` | Build a bootable live ISO via `mkarchiso`. |
-| `aphotic iso build --installer` | Build an installer ISO. |
+| `aphotic iso build --live` | Build a bootable live ISO via `mkarchiso`, once a real profile exists. |
+| `aphotic iso build --installer` | Build an installer ISO, once a real profile exists. |
+
+## Packages
+
+| Command | Purpose |
+|---|---|
+| `aphotic packages check [--notify]` | Advisory-only pending-update check (official repos via `checkupdates`, AUR via your helper's `-Qua`) — never applies anything. `--notify` delivers it as a Hyprland notification instead of stdout. |
+| `aphotic packages set-timer <off\|daily\|weekly>` | Enable/disable/reschedule the background version of the check above (`aphotic-package-check.timer`) — what Settings → System's pending-update-check control calls. |
 
 ## Fun — terminal games
 

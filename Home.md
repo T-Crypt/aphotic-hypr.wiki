@@ -65,4 +65,4 @@ chmod +x install.sh
 ./install.sh
 ```
 
-Running with no flags launches a short interactive wizard. See [Getting Started](Getting-Started) for what happens next, or [Installation](Installation) for the full flag reference if you'd rather skip the prompts.
+Running with no flags installs the daily-driver setup with zero prompts. Want the interactive wizard (profile, layers, theme) instead? Add `--opt-in`. See [Getting Started](Getting-Started) for what happens next, or [Installation](Installation) for the full flag reference.

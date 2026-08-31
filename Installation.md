@@ -23,18 +23,24 @@ chmod +x install.sh
 
 ### Run the Installer
 
-#### Interactive Mode (Recommended for first-time users)
+#### Default: zero prompts
 ```bash
 ./install.sh
 ```
-This launches a short wizard that guides you through:
+Installs the daily-driver setup (`full` profile, no optional layers) straight through, no questions asked. Your choice is written to `aphotic.toml` at the repo root, the source of truth for every re-run after that.
+
+#### Interactive wizard
+```bash
+./install.sh --opt-in
+```
+Walks you through:
 1. Selecting a base profile (`minimal` or `full`)
 2. Choosing optional layers (`gaming`, `dev`, `ai`, `exploit` and its sublayers)
 3. Selecting a theme
 4. Whether to install the optional Aphotic Assistant (NVIDIA only)
 5. Whether to fetch the larger community wallpaper pool (defaults to no)
 
-Your choices are written to `aphotic.toml` at the repo root, which becomes the source of truth for every re-run after that.
+Same `aphotic.toml` write at the end either way.
 
 #### Automated Installation
 ```bash
