@@ -23,8 +23,8 @@ Aphotic does not phone home. There's no analytics SDK, no crash reporter, and no
 
 What's actually collected, and where it stays:
 
-- **AI usage tracking** (only if the `ai` layer is enabled) — a 15-minute local scan of Claude Code/Codex/Ollama transcripts for aggregate token counts, never prompts or responses. Stays local; see [Supported Features](Supported-Features).
-- **Agent Graph** (opt-in, needs the `ai` layer) — visualizes a Claude Code session's tool calls as a live local graph. See [Agent Graph](Agent-Graph) for exactly what is and isn't collected and how the opt-in works.
+- **AI usage tracking** (only if the `ai` layer is enabled) — a 15-minute local scan of Claude Code/Codex transcripts for aggregate token counts, never prompts or responses. Ollama isn't a harness and isn't part of this scan. Stays local; see [Supported Features](Supported-Features).
+- **Agent Graph** (opt-in `ui-surface` plugin, needs the `ai` layer plus `aphotic plugin install agent-graph`) — visualizes a harness session's tool calls as a live local graph. See [Agent Graph](Agent-Graph) and [Plugin System](Plugin-System) for exactly what is and isn't collected and how the opt-in works.
 - **Exploit-layer acknowledgment log** (only if you select an `exploit-*` layer) — see below.
 - **Game scores, settings, theme state** — all local JSON under `~/.local/state/aphotic/`.
 

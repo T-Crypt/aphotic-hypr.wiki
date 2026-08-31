@@ -46,9 +46,9 @@ A **layer** is an optional add-on that extends your base profile. Layers are add
 
 ### AI Layer
 - Ollama (local AI backend) plus [llmfit](https://github.com/AlexsJones/llmfit) hardware-aware model recommendations
-- Turns on Aphotic's agent tooling: wires Claude Code's hooks into `~/.claude/settings.json` (merged with `jq`, never overwriting hooks you already have) and enables a 15-minute local usage-tracking timer
-- This is what the Agent Graph tab, AI Chat, Intelligence, and the bar's agent icon are gated on — off means those surfaces are absent, not just idle. See [Agent Graph](Agent-Graph) for the full opt-in contract and exactly what is and isn't collected
-- De-selecting this layer on a re-run removes the hook entries and disables the timer — nothing stays half-wired
+- Enables a 15-minute local usage-tracking timer (aggregate token counts for the bar's agent popout)
+- Unlocks (but doesn't itself install) the Agent Graph tab, AI Chat, Intelligence, and the bar's agent icon — off means those surfaces are absent, not just idle. Live per-session tracking and the Agent Graph tab are separate, opt-in **plugins** on top of this layer, not automatic — see [Plugin System](Plugin-System) and [Agent Graph](Agent-Graph) for exactly what's collected and how to turn each one on
+- De-selecting this layer on a re-run disables the usage timer and stops Ollama/`llmfit` from being reinstalled — it doesn't touch any plugin you've installed, since those are opted into (and out of) independently
 
 ### Exploit Layer (and sublayers)
 - Offensive-security tooling, most of it backed by the BlackArch repo, gated behind an explicit authorized-use disclaimer at install time — see [Security](Security)
@@ -72,7 +72,7 @@ You can combine any profile with any number of layers. For example:
 ./install.sh --profile full --with gaming,dev,ai,exploit
 ```
 
-Running `./install.sh` with no `--with` flag launches the interactive wizard instead, which leads with a preset menu (`Everything` / `Daily driver` / `Cherry-pick`) before falling through to per-layer prompts if you pick cherry-pick.
+Running `./install.sh` with no flags at all installs the daily-driver setup (`full` profile, no optional layers) with zero prompts. Want the interactive wizard instead (a preset menu — `Everything` / `Daily driver` / `Cherry-pick` — falling through to per-layer prompts if you pick cherry-pick)? Add `--opt-in`.
 
 ## Custom Apps
 

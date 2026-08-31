@@ -72,7 +72,7 @@ Ollama is the default, key-free provider — its model sub-pill (which local mod
 
 ### Related: Agent Graph
 
-The AI Chat tab is about *talking* to a provider. A separate, opt-in tab — **Agent Graph** — covers the other side: a live, zoomable node graph of what a Claude Code session is actually *doing* (every tool call, subagent spawn, and parent/child relationship, as it happens), plus replay for finished runs. It's gated behind the installer's `ai` layer, unlike AI Chat which only needs a configured provider. See [Agent Graph](Agent-Graph) for the full opt-in contract and exactly what is and isn't collected.
+The AI Chat tab is about *talking* to a provider. A separate tab — **Agent Graph** — covers the other side: a live, zoomable node graph of what a Claude Code, Codex, or OpenCode session is actually *doing* (every tool call, subagent spawn, and parent/child relationship, as it happens), plus replay for finished runs. It's a standalone opt-in plugin (`aphotic plugin install agent-graph`) on top of the installer's `ai` layer, unlike AI Chat which only needs a configured provider. See [Agent Graph](Agent-Graph) for the full opt-in contract and exactly what is and isn't collected, and [Plugin System](Plugin-System) for the plugin mechanism itself.
 
 ## Theme consistency
 
@@ -82,4 +82,5 @@ Every color in Command Center's tabs and chat UI reads from the live palette (`C
 
 - [Supported Features](Supported-Features) — where Command Center fits among everything else
 - [Agent Graph](Agent-Graph) — the agent-tracking half of the AI story, in depth
+- [Plugin System](Plugin-System) — how Agent Graph and the harness-hook plugins actually work
 - [Keybindings](Keybindings) — the full keybind reference

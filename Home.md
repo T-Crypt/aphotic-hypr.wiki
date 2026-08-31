@@ -22,6 +22,7 @@ The visible layer is a single hand-vendored [Quickshell](https://quickshell.org)
 - [Command Center](Command-Center) — the `Super+D` dashboard overlay, tab by tab
 - [Bar Styles](Bar-Styles) — the four swappable bar styles, per-style options
 - [Agent Graph](Agent-Graph) — the live agentic-workflow visualizer, how the opt-in works, what's collected
+- [Plugin System](Plugin-System) — the manifest format, capability model, and full plugin roster
 - [Theming](Theming) — how wallpaper-driven color generation works
 - [Keybindings](Keybindings) — every default shortcut
 - [CLI Reference](CLI-Reference) — every `aphotic` command

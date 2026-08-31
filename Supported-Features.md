@@ -88,8 +88,8 @@ Both AI Chat (in the Command Center) and Intelligence share the same backend and
 - **Claude** (via the `claude` CLI), **Ollama** (local/LAN, no key needed), **Gemini**, **ChatGPT** — each shows a clear inline message if unconfigured instead of failing silently.
 - **Ollama model manager** (Settings → AI) — live/idle status, VRAM usage, one-click set-active/delete/pull.
 - **Aphotic Assistant** (opt-in, NVIDIA only) — a local chatbot with a fixed persona, installed via `install.sh --with-assistant`. Shows up as a fifth provider once installed.
-- **Agent module** (bar icon) — tracks Claude Code/Codex/Ollama CLI sessions: left-click for usage/loaded-models, right-click launches the provider in a new terminal, middle-click cycles providers.
-- **Agent Graph tab** (opt-in, needs the `ai` layer) — a live, zoomable node graph of a Claude Code session's tool calls as they happen, plus a replay transport for finished runs. See [Agent Graph](Agent-Graph) for how the opt-in works and exactly what's collected.
+- **Agent module** (bar icon) — tracks whichever harnesses (Claude Code, Codex, OpenCode) you've installed the matching `<harness>-hooks` plugin for: left-click for a session/usage panel, right-click launches the harness in a new terminal, middle-click cycles between them. Ollama isn't a harness and doesn't appear here.
+- **Agent Graph tab** — a live, zoomable node graph of a harness session's tool calls as they happen, plus a replay transport for finished runs. Needs both the `ai` layer and the separate `agent-graph` plugin (`aphotic plugin install agent-graph`) — see [Agent Graph](Agent-Graph) and [Plugin System](Plugin-System) for how the opt-in works and exactly what's collected.
 
 ### Other bar icons
 
@@ -106,14 +106,7 @@ Both AI Chat (in the Command Center) and Intelligence share the same backend and
 
 ## Plugin System
 
-A real plugin mechanism — a plugin is a directory with a `plugin.toml` manifest and one or more hook scripts, distributed from a separate [`aphotic-plugins`](https://github.com/T-Crypt/aphotic-plugins) repo.
-
-- **Hooks**: `on_theme_change` fires on every theme apply with the resolved palette as JSON; `on_project_open`/`on_workspace_launch` fire for plugins that declare interest. All fire-and-forget, backgrounded, 5-second timeout.
-- **Categories**: dev, security, mobile, ai, theming, productivity — security-category plugins stay untrusted (and unfetched) until explicitly opted into.
-- CLI: `aphotic plugin list [--remote] [--json]`, `install <name> [--link]`, `enable|disable <name>`, `remove <name>`.
-- First real plugin: **OpenRGB Sync**, sets RGB lighting to the theme's accent color.
-
-See [`docs/PLUGIN_SYSTEM.md`](https://github.com/T-Crypt/Aphotic-Hypr/blob/main/docs/PLUGIN_SYSTEM.md) in the main repo for the full design.
+Aphotic base is the shell, rice/theming, Settings, and core Quickshell modules — everything else, including all AI capabilities, is an independently installable and removable plugin distributed from a separate [`aphotic-plugins`](https://github.com/T-Crypt/aphotic-plugins) repo. See [Plugin System](Plugin-System) for the manifest format, the full capability model (`theme-hook`, `project-hook`, `workspace-hook`, `harness-hook`, `ui-surface`), and the current plugin roster.
 
 ## Theming
 
