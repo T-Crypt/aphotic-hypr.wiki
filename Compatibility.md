@@ -75,8 +75,6 @@ No GPU vendor is required or excluded — Intel, AMD, and NVIDIA all work under 
 - Live per-monitor resolution/scale editing isn't wired up in Settings → Displays; it's blocked on a real Hyprland limitation (`hyprctl keyword monitor` doesn't reapply), not just unbuilt.
 - Dock and Minimal bar styles don't have the hover-popout system that Full and Taskbar have.
 
-See the README's [Roadmap](https://github.com/T-Crypt/Aphotic-Hypr/blob/main/README.md#roadmap) for what else is open.
-
 ## Reporting Compatibility Issues
 
 Open an [Issue](https://github.com/T-Crypt/Aphotic-Hypr/issues) with your distro/version, Hyprland version, GPU, the profile/layers you used, and steps to reproduce.

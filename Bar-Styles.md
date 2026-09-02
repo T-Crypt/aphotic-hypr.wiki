@@ -66,7 +66,7 @@ If you have an existing install with the bar's background set to `minimal` from 
 ## Known limitations
 
 - **No real side placement for Dock/Taskbar/Minimal.** All three are horizontal-first designs; a side placement is allowed (with the warning above) but not a first-class layout for any of them.
-- **No hover-popout system on Dock or Minimal.** Full and Taskbar both have the detailed hover panels described above; picking Dock or Minimal currently means losing that layer of detail entirely, not just a cosmetic gap. Tracked in the project's [Roadmap](https://github.com/T-Crypt/Aphotic-Hypr#roadmap).
+- **No hover-popout system on Dock or Minimal.** Full and Taskbar both have the detailed hover panels described above; picking Dock or Minimal currently means losing that layer of detail entirely, not just a cosmetic gap.
 
 ## See also
 

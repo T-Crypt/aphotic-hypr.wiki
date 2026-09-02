@@ -96,7 +96,7 @@ The project is hosted at [T-Crypt/Aphotic-Hypr](https://github.com/T-Crypt/Aphot
 
 ### Are there any planned features?
 
-See the README's [Roadmap](https://github.com/T-Crypt/Aphotic-Hypr/blob/main/README.md#roadmap) for what's currently open, or [Project Status](Project-Status) for shipped-vs-open at a glance.
+See [Project Status](Project-Status) for shipped-vs-open at a glance, or [GitHub Issues](https://github.com/T-Crypt/Aphotic-Hypr/issues) for the current backlog.
 
 ## See also
 
