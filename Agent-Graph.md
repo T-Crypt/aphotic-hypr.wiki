@@ -13,6 +13,9 @@ Aphotic can render a live, zoomable graph of what your Claude Code, Codex, or Op
 
 Two separate opt-ins, both required:
 
+> [!IMPORTANT]
+> If you're upgrading an existing install from before v2.0.0, agent tracking and Agent Graph are **no longer automatic** — they were split out of the `ai` layer into opt-in plugins. Skip straight to step 2 and run the plugin installs below to restore the behavior you had.
+
 **1. The `ai` layer**, at install time — see [Profiles & Layers](Profiles-and-Layers) for the layer system in general.
 
 ```bash
@@ -54,7 +57,7 @@ Short version: tool-call metadata, never conversation content.
 - **Prompts and responses are never read, stored, or transmitted.** The usage-tracking timer separately scans local transcript files for aggregate token counts only (`aphotic agent usage-update`) — same rule, no message content.
 - Everything stays local: a rotating event log, a per-session snapshot file, and a per-run replay archive, all under `~/.local/state/aphotic/`. Nothing leaves your machine.
 
-If you're extending this (wiring up a second provider, changing the event schema, adding a consumer), the full technical contract — file formats, event names, what each of the three sink files is for — lives in [`docs/AGENT_TRACKING.md`](https://github.com/T-Crypt/Aphotic-Hypr/blob/main/docs/AGENT_TRACKING.md) in the repo.
+If you're extending this (wiring up a second provider, changing the event schema, adding a consumer), the full technical contract — file formats, event names, what each of the three sink files is for — lives in the `agent_hook.py` source in the repo (`Configs/.local/lib/aphotic/agent_hook.py`).
 
 ## See also
 
