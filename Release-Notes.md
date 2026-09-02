@@ -2,7 +2,7 @@
 
 > These notes track real, shipped changes — sourced from the repo's own version-bump commits and [`RELEASE_NOTES.md`](https://github.com/T-Crypt/Aphotic-Hypr/blob/main/RELEASE_NOTES.md), not a projected roadmap. For the granular commit-by-commit history behind any entry, see the [compare view](https://github.com/T-Crypt/Aphotic-Hypr/commits/main) on GitHub.
 
-## v2.0.0 — August 30, 2026
+## v2.0.0 — August 31, 2026
 
 **Modular plugin architecture** — AI agent capabilities are now independently installable and removable plugins instead of automatic base-shell behavior. See [Plugin System](Plugin-System) for the full design.
 
