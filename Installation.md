@@ -38,7 +38,6 @@ Walks you through:
 2. Choosing optional layers (`gaming`, `dev`, `ai`, `exploit` and its sublayers)
 3. Selecting a theme
 4. Whether to install the optional Aphotic Assistant (NVIDIA only)
-5. Whether to fetch the larger community wallpaper pool (defaults to no)
 
 Same `aphotic.toml` write at the end either way.
 
@@ -81,6 +80,14 @@ git pull
 
 Aphotic detects your saved `aphotic.toml` and re-resolves your profile/layers against any changes upstream, snapshotting your current configs first exactly as a fresh install would. The same `aphotic update` CLI command does the `git pull` + re-deploy for you from anywhere, once installed.
 
+> [!WARNING]
+> **Upgrading from 1.x to 2.0.0?** Agent tracking (Claude Code, Codex, OpenCode hooks) and Agent Graph are no longer installed automatically with the `ai` layer — they are now separate, opt-in plugins. After updating, run:
+> ```
+> aphotic plugin install claude-hooks     # or codex-hooks / opencode-hooks
+> aphotic plugin install agent-graph
+> ```
+> Without this, the bar's agent icon and the Agent Graph tab will be absent. See [Agent Graph](Agent-Graph) for details.
+
 ## Uninstalling
 
 ```bash
@@ -99,12 +106,14 @@ Package removal happens behind its own separate confirmation.
 
 | Flag | Effect |
 |---|---|
+| `--opt-in` | Launches the interactive layer-picker wizard (profile, layers, theme). Without this flag and without a terminal, a fresh install defaults to the daily-driver setup with zero prompts. |
 | `--profile <minimal\|full>` | Selects the base package set. Skips the profile prompt. |
 | `--with <layer,layer,...>` | Comma-separated layers to merge in: `gaming`, `dev`, `ai`, `exploit` (a convenience bundle of `exploit-recon`+`exploit-web`+`exploit-network`), or any individual `exploit-*` sublayer (`exploit-recon`, `exploit-web`, `exploit-network`, `exploit-passwords`, `exploit-wordlists`, `exploit-reversing`, `exploit-forensics`, `exploit-reporting`). Skips the layer prompts. |
 | `--accept-exploit-disclaimer` | Required alongside `--with` in non-interactive/scripted installs when any `exploit`/`exploit-*` layer is selected. |
 | `--theme <name>` | Pre-selects a theme. Skips the theme prompt. |
 | `--with-assistant` | Installs the Aphotic Assistant (local chatbot, needs an NVIDIA GPU; implies the `ai` layer). |
 | `--no-assistant` | Skips the Aphotic Assistant, doesn't ask. |
+| `--config-only` | Config sync only: back up, copy `Configs/` over `~/.config/`, restart the shell. No package installs, no system prep, no wizard. This is the fast path after a `git pull`. |
 | `--dry-run` | Prints the full resolved install plan and exits — nothing is installed, backed up, or written. |
 | `--no-backup` | Skips the pre-install config snapshot. Off by default; use with intent. |
 | `--keep-backups <N>` | How many timestamped backups to retain before pruning. Defaults to 5. |

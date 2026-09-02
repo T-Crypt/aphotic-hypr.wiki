@@ -24,7 +24,7 @@ chmod +x install.sh
 ./install.sh
 ```
 
-Running with no flags installs the daily-driver setup (`full` profile, no optional layers) with zero prompts — it writes that choice to `aphotic.toml` and you're done. Want the interactive wizard instead (base profile, optional layers, a theme, the optional Aphotic Assistant, the larger wallpaper pool)?
+Running with no flags installs the daily-driver setup (`full` profile, no optional layers) with zero prompts — it writes that choice to `aphotic.toml` and you're done. Want the interactive wizard instead (base profile, optional layers, a theme, the optional Aphotic Assistant)?
 
 ```bash
 ./install.sh --opt-in
@@ -129,6 +129,14 @@ git pull
 ```
 
 Or just `aphotic update` from anywhere once installed — it does the pull and re-deploy for you. Either way, your current configs are snapshotted first.
+
+> [!WARNING]
+> **Upgrading from 1.x to 2.0.0?** Agent tracking and Agent Graph are no longer automatic — they are separate, opt-in plugins. After updating, run:
+> ```
+> aphotic plugin install claude-hooks     # or codex-hooks / opencode-hooks
+> aphotic plugin install agent-graph
+> ```
+> Without this, the bar's agent icon and the Agent Graph tab will be absent.
 
 ## Uninstalling
 
