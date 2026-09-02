@@ -74,10 +74,13 @@ Installing all three harness-hook plugins for the harnesses you actually use, pl
 ```bash
 aphotic plugin list [--remote] [--json] [--category <name>]   # installed, or browse the remote index
 aphotic plugin install <name> [--link]                        # clone (or symlink, for local dev) a plugin
+aphotic plugin update <name>                                  # refresh a plugin's files from the repo
 aphotic plugin enable|disable <name>
 aphotic plugin remove <name>
 aphotic plugin trust-security-index / untrust-security-index  # opt into (or back out of) the security-category index
 ```
+
+`aphotic plugin list` flags installed files that have drifted from the registry — if the on-disk version of a plugin doesn't match what `plugins.json` records, it shows a drift indicator so you know an update is available.
 
 Settings → Plugins covers the same ground with a GUI: an **Installed** list (enable/disable/remove, missing-dependency warnings, capability chips, a "Wires: …"/"Uses settings: …" disclosure for `[owns]`) and a **Browse available** list pulled live from the registry's index, filterable by category.
 
