@@ -13,7 +13,7 @@ A **profile** defines the base package set for your installation. There are two 
 - Quickshell (bar, launcher, notifications, OSD, lock, power menu, dashboard)
 - Kitty terminal
 - awww wallpaper engine
-- Rofi (for app launching)
+- The binaries the always-loaded Quickshell shell itself needs (wallust, grim/slurp/swappy, brightnessctl, swaylock-effects)
 
 This provides the bare essentials of a tiling desktop environment.
 

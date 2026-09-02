@@ -54,7 +54,7 @@ Four providers behind one interface, a fifth if the optional Assistant is instal
 
 | Provider | Transport | Needs |
 |---|---|---|
-| Claude | Subprocess to the `claude` CLI | `ANTHROPIC_API_KEY` |
+| Claude | Subprocess to the `claude` CLI | The `claude` CLI with a logged-in OAuth session (`claude auth status`), not an API key |
 | Ollama | Direct HTTP to a configurable local/LAN host (`/v1/chat/completions`, OpenAI-compatible) | Nothing — just a reachable host |
 | Gemini | Direct HTTP | Its own API key |
 | ChatGPT | Direct HTTP | Its own API key |
