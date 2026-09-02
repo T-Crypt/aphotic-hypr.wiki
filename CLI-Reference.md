@@ -20,18 +20,23 @@
 | `aphotic config get <key>` | Print a config value by dot-path. |
 | `aphotic config set <key> <value>` | Write a value and trigger a reload. |
 | `aphotic config edit` | Open `APHOTIC_CONFIG_FILE` in `$EDITOR`, validated on save. |
-| `aphotic theme list` | List installed themes. |
+| `aphotic theme list [--remote] [--json]` | List installed themes, or browse the remote index. |
 | `aphotic theme set <name>` | Apply a theme by name. |
 | `aphotic theme next` / `prev` | Cycle themes — also bound to <kbd>Super</kbd>+<kbd>,</kbd>/<kbd>.</kbd>. |
+| `aphotic theme download <name>` | Download a community theme from the remote index. |
+| `aphotic theme update <name>\|--all` | Refresh a downloaded theme's files from the repo. |
+| `aphotic theme remove <name>` | Delete a downloaded (non-core) theme. |
+| `aphotic theme ensure-default` | Apply the install-time theme if none is set yet (startup use). |
 | `aphotic scheme set -n <name>` | Apply a named color scheme. |
 | `aphotic wallpaper -f/--file <path>` | Set a specific wallpaper (must live under a theme folder). |
 | `aphotic wallpaper --random` | Pick a random wallpaper from the active theme. |
 | `aphotic wallpaper --next` | Advance to the next wallpaper in the active theme, in order. |
-| `aphotic wallpaper --fetch-extra [theme]` | Download the larger, opt-in community wallpaper pool — every theme, or just one. `-y`/`--yes` skips the confirmation prompt. |
+
 | `aphotic bar style <full\|dock\|taskbar\|minimal>` | Switch bar style. See [Bar Styles](Bar-Styles). |
 | `aphotic bar cycle` | Cycle to the next bar style — also bound to <kbd>Super</kbd>+<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>B</kbd>. |
 | `aphotic plugin list [--remote] [--json] [--category <name>]` | List installed plugins, or browse the remote index. |
 | `aphotic plugin install <name> [--link]` | Install a plugin (`--link` symlinks instead of cloning, for local plugin dev). |
+| `aphotic plugin update <name>` | Refresh a plugin's files from the repo. |
 | `aphotic plugin enable\|disable <name>` | Toggle a plugin without uninstalling it. |
 | `aphotic plugin remove <name>` | Uninstall a plugin. |
 | `aphotic plugin trust-security-index` / `untrust-security-index` | Opt in (or back out) of the separate, untrusted-by-default security-category plugin index. |

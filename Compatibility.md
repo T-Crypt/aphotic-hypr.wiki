@@ -61,7 +61,7 @@ No GPU vendor is required or excluded — Intel, AMD, and NVIDIA all work under 
 ## Network
 
 - Installation needs internet access for package downloads (official Arch repos, AUR, and BlackArch if any `exploit-*` layer requiring it is selected).
-- Runtime is offline-capable for the core shell. A few optional features reach the network on demand: the Dashboard's weather card (Open-Meteo), the extra wallpaper pool (`aphotic wallpaper --fetch-extra`), Ollama/cloud AI providers if configured, and plugin installs from the [`aphotic-plugins`](https://github.com/T-Crypt/aphotic-plugins) index.
+- Runtime is offline-capable for the core shell. A few optional features reach the network on demand: the Dashboard's weather card (Open-Meteo), community theme and plugin installs from the remote index, and Ollama/cloud AI providers if configured.
 
 ## Firefox / VS Code theming caveats
 

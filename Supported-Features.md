@@ -119,7 +119,8 @@ aphotic theme next / prev       # or Super+./,
 aphotic wallpaper --next        # real ordered cycle through the theme's wallpapers
 aphotic wallpaper --random      # random pick instead
 aphotic wallpaper -f <path>     # a specific file
-aphotic wallpaper --fetch-extra [theme] [-y]  # the larger community wallpaper pool
+aphotic theme list --remote     # browse themes available for download
+aphotic theme download <name>   # download a community theme
 ```
 
 The 8 built-in themes: Gruvbox, Nordic, Rosé Pine, Tokyo Night, Catppuccin Latte, Lofi, HackTheBox, Windows 11. Each ships its own curated wallpaper set, matching Papirus folder-icon accent, and (for Latte) a light-mode variant. See [Theming](Theming) for the full pipeline.

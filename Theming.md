@@ -76,7 +76,11 @@ aphotic scheme set -n <scheme-name>  # re-apply a named color scheme to the curr
 aphotic wallpaper -f <path>          # set a specific wallpaper (must live under a theme folder)
 aphotic wallpaper --random           # pick a random wallpaper from the active theme
 aphotic wallpaper --next             # advance to the next wallpaper in the active theme, in order
-aphotic wallpaper --fetch-extra      # download the larger community wallpaper pool
+aphotic theme list --remote          # browse themes available for download
+aphotic theme download <name>        # download a community theme from the remote index
+aphotic theme update <name>          # refresh a downloaded theme's files from the repo
+aphotic theme update --all           # refresh all downloaded (non-core) themes
+aphotic theme remove <name>          # delete a downloaded (non-core) theme
 ```
 
 Switching themes/wallpapers from the CLI, the launcher's `~` mode, or Settings → Appearance all go through the same apply path, so state (`~/.local/state/aphotic/theme.json`) and every downstream sync stay consistent regardless of which one you used. Applying a theme or wallpaper:
@@ -89,16 +93,23 @@ Switching themes/wallpapers from the CLI, the launcher's `~` mode, or Settings �
 
 Quickshell picks up the new palette live via `Colours.qml`'s file watch — no reload needed.
 
-## Wallpaper pool
+## Wallpaper sets
 
-Each theme ships with 4-5 wallpapers committed directly in the repo (under 20MB total across all eight), enough to keep a fresh `git clone` small even on a slow connection. A larger curated pool — roughly 145MB across all themes, sourced from the community wallpaper repos credited at the bottom of the main README — stays opt-in rather than bundled:
+Each theme curates its own committed wallpaper set directly in the repo (under 20MB total across all eight), enough to keep a fresh `git clone` small even on a slow connection. There is no separate opt-in wallpaper pool — each theme's wallpapers ship with it.
+
+## Community themes
+
+Themes can be downloaded from a remote index the same way plugins are:
 
 ```bash
-aphotic wallpaper --fetch-extra            # every theme's extra pool
-aphotic wallpaper --fetch-extra nordic     # just one theme
+aphotic theme list --remote          # browse themes available for download
+aphotic theme download <name>        # download a community theme
+aphotic theme update <name>          # refresh a downloaded theme's files from the repo
+aphotic theme update --all           # refresh all downloaded (non-core) themes
+aphotic theme remove <name>          # delete a downloaded (non-core) theme
 ```
 
-Both forms show the total download size first (skip the prompt with `-y`/`--yes`), verify each file's SHA-256 before keeping it, and only fetch what's still missing on a re-run. `install.sh` asks about this once near the end of setup, defaulting to **no** so a bandwidth-limited connection isn't stuck downloading wallpapers it never asked for.
+Core themes (the eight that ship with the repo) cannot be removed. Community themes are stored alongside core themes under `~/.config/awww/` and follow the same `theme.toml` contract.
 
 ## Thunar and SDDM integration
 
