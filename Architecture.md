@@ -23,7 +23,9 @@ Aphotic-Hypr/
     ├── quickshell/aphotic/        Hand-vendored Quickshell shell (see below)
     │   ├── config/                Tokens/Config/GlobalConfig singletons (hand-written, no native plugin)
     │   ├── services/               Colours (wallust-generated), Audio, Hypr, Players, Notifs, ...
-    │   │   └── ai/                   AiConfig/AiKeys/AiProviders: Command Center's AI Chat + Settings → AI backend
+    │   │   ├── ai/                   AiConfig/AiKeys/AiProviders: Command Center's AI Chat + Settings → AI backend
+    │   │   └── profile/              ProfileEngine (profile lifecycle state machine), ResourceEngine
+    │   │                             (cross-domain claim arbitration), GamingProfile, StateSnapshot, ...
     │   ├── components/             Shared UI primitives (StyledText, MaterialIcon, StateLayer,
     │   │                            SettingsRow/SettingsGroup/SettingsToggleRow/SettingsPresetRow, Logo, ...)
     │   └── modules/                bar/ (+ real popouts), launcher/ (apps/clip/emoji/windows/wallpaper),
@@ -87,7 +89,7 @@ Selecting the `ai` layer enables the `aphotic-agent-usage.timer` systemd user un
 The Quickshell shell is hand-vendored — it isn't an installed dependency, the QML lives directly in the repo, and no native C++ plugin is required to run it:
 
 - `config/` — `Tokens`, `Config`, `GlobalConfig` singletons (hand-written, no native plugin).
-- `services/` — `Colours` (wallust-generated), `Audio`, `Hypr`, `Players`, `Notifs`, `AgentProviders`, `InstallProfile`, and the `ai/` subfolder backing AI Chat and Settings → AI, among many others.
+- `services/` — `Colours` (wallust-generated), `Audio`, `Hypr`, `Players`, `Notifs`, `AgentProviders`, `InstallProfile`, plus the `ai/` subfolder backing AI Chat and Settings → AI and the `profile/` subfolder (ProfileEngine, ResourceEngine, GamingProfile, StateSnapshot), among many others.
 - `components/` — shared UI primitives (`StyledText`, `MaterialIcon`, `StateLayer`, the `SettingsRow`/`SettingsGroup` family, `Logo`, ...).
 - `modules/` — one directory per surface: `bar/`, `launcher/`, `areapicker/`, `notifications/`, `osd/`, `lock/`, `session/`, `agentgraph/`, `dashboard/` (Command Center), `settings/` (Control Center).
 

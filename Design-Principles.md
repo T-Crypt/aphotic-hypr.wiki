@@ -68,6 +68,18 @@ Aphotic is built on a set of core design principles that guide its development a
 - Layers add features as needed
 - Performance optimization throughout the codebase
 
+### Compositor-First, GPU-When-Justified
+
+**Principle**: Costly work only runs when something is actually there to consume it, and shared animation is driven from a single low-rate clock rather than per-window timers.
+
+**Rationale**: The shell picks up the desktop's visual identity — so its biggest risk is quietly consuming idle GPU and CPU for work nothing displays. Keeping the hot path cheap matters more than pushing a prettier effect that runs forever.
+
+**Implementation**: 
+- GPU utilization and temperature polling only run while a Performance surface that shows them is open, gated by a reference count — the base CPU/memory/disk polling stays cheap on its own slower interval.
+- Every breathing glow runs off one shared, low-frequency clock (a single ~13 Hz `pulse` value) instead of each glow owning its own infinite per-frame animation, capping repaints well below the display refresh rate.
+- Heavy surfaces are built lazily — e.g. the Agent Graph tab's dashboard surface is only constructed once its tab is actually picked, not at shell startup.
+- The shell daemon reaps its `Process` children on restart rather than orphaning them to re-parent to init.
+
 ### User-Centric Configuration
 
 **Principle**: Configuration is managed in a way that's accessible and understandable to users.
