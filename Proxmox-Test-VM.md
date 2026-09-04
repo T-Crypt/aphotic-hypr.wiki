@@ -130,10 +130,9 @@ Open **Console → SPICE** in the Proxmox web UI. That downloads a small
 Running the dev VM from inside Aphotic over SPICE works, so you can keep
 the guest in a workspace beside everything else.
 
-> [!NOTE]
-> The **spice-guest-tools** package on that same download page is for
-> **Windows guests**. An Arch guest does not use it. See below for what an
-> Arch guest actually needs.
+[spice-space.org](https://www.spice-space.org/download.html) carries the
+client binaries and the Windows guest tools on one page, so pick the
+client for the OS you are sitting at. The guest side is below.
 
 ### In the Arch guest
 
