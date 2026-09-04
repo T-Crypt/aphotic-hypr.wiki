@@ -12,9 +12,11 @@ routinely.
 > Aphotic shell, so the warning describes a risk rather than a wall. It
 > stays because a VM is not a supported target for daily use.
 >
-> The setting that matters most is the display adapter. Proxmox defaults
-> to `std`. Set it to **VirtIO-GPU**, which is what gives the guest the
-> `/dev/dri/renderD128` render node Hyprland draws through.
+> Two settings decide whether this is usable. Set the display adapter to
+> **VirtIO-GPU**, which gives the guest the `/dev/dri/renderD128` render
+> node Hyprland draws through; Proxmox defaults to `std`. Then reach the
+> guest over [SPICE](#connecting-with-spice) rather than the browser
+> console, or the SUPER key most of Aphotic hangs off never arrives.
 
 ## The guest that works
 
@@ -82,6 +84,13 @@ qm create 900 \
 **Hardware → Display → VirtIO-GPU**. Quote the `--boot` value: the
 semicolon is a shell separator otherwise.
 
+Turn on the guest agent while you are here, which the SPICE section below
+uses:
+
+```bash
+qm set 900 --agent 1
+```
+
 Take a snapshot once Arch is installed and before you run `install.sh`:
 
 ```bash
@@ -93,6 +102,65 @@ Then roll back between test runs:
 ```bash
 qm rollback 900 clean-arch
 ```
+
+## Connecting with SPICE
+
+Use a SPICE client, not the browser console. Aphotic binds almost
+everything to SUPER, and the browser console is where SUPER tends to get
+swallowed by the host window manager before it ever reaches the guest. A
+SPICE client grabs the keyboard, so `SUPER`, `SUPER+D`, `SUPER+W` and the
+rest land in Hyprland.
+
+Enable the QEMU guest agent on the VM:
+
+```bash
+qm set 900 --agent 1
+```
+
+Open **Console → SPICE** in the Proxmox web UI. That downloads a small
+`.vv` file which your client opens.
+
+### On the machine you sit at
+
+| Client OS | What to install |
+|---|---|
+| Linux (including Aphotic itself) | `virt-viewer` from your package manager. `remote-viewer file.vv` opens the session |
+| Windows | The virt-viewer MSI from [spice-space.org/download.html](https://www.spice-space.org/download.html), under Windows binaries |
+
+Running the dev VM from inside Aphotic over SPICE works, so you can keep
+the guest in a workspace beside everything else.
+
+> [!NOTE]
+> The **spice-guest-tools** package on that same download page is for
+> **Windows guests**. An Arch guest does not use it. See below for what an
+> Arch guest actually needs.
+
+### In the Arch guest
+
+```bash
+sudo pacman -S spice-vdagent qemu-guest-agent
+```
+
+Nothing to enable. Both units ship `static` on Arch and start themselves
+when the virtio ports appear:
+
+```console
+$ systemctl is-enabled spice-vdagentd qemu-guest-agent
+static
+static
+
+$ ls /dev/virtio-ports/
+com.redhat.spice.0  org.qemu.guest_agent.0
+
+$ pgrep -a spice-vdagentd
+699957 /usr/bin/spice-vdagentd -x
+```
+
+`spice-vdagent` handles clipboard sharing and display resizing.
+`qemu-guest-agent` is what lets Proxmox read the guest's IP and shut it
+down cleanly.
+
+VirtIO-GPU and SPICE coexist. The dev VM runs both.
 
 ## Installing
 
