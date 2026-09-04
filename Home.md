@@ -16,6 +16,7 @@ The visible layer is a single hand-vendored [Quickshell](https://quickshell.org)
 - [Getting Started](Getting-Started) — install and take your first steps
 - [Installation](Installation) — full flag reference, updating, uninstalling, the backup system
 - [Profiles & Layers](Profiles-and-Layers) — what each base profile and layer actually installs
+- [Proxmox Test VM](Proxmox-Test-VM) — try the install in a guest first, with the VM settings that work
 
 **Using Aphotic**
 - [Supported Features](Supported-Features) — the full feature list
