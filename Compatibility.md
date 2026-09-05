@@ -8,9 +8,12 @@ What Aphotic-Hypr actually requires to run, and what it doesn't support.
 
 ### Arch Linux / AUR-based only
 
-Aphotic assumes an Arch/AUR base and leans on that assumption throughout the installer — package resolution, the AUR helper detection, and the BlackArch integration for the [exploit layer](Security) all depend on it. It hasn't been tested on other distributions, and **no distro branching is planned.** See the README's [FAQ](https://github.com/T-Crypt/Aphotic-Hypr/blob/main/README.md#faq).
+Aphotic assumes an Arch/AUR base and leans on that assumption throughout the installer. Package resolution, the AUR helper detection, and the BlackArch integration for the [exploit layer](Security) all depend on it. Two distros beyond plain Arch are tested and supported directly:
 
-Arch-based derivatives (Manjaro, EndeavourOS, and similar) may happen to work if their package/AUR layout matches upstream Arch closely enough, but they are not tested or officially supported — issues specific to a derivative distro are lower priority than issues on plain Arch.
+- **[Omarchy](https://omarchy.org/)**: a Hyprland-based Arch distro with its own competing desktop shell, pacman-update guard, and idle screensaver. `install.sh` detects it (`detect_omarchy()`) and handles each of those. It works around Omarchy's own update guard rather than fighting it, stops Omarchy's own shell the same way Aphotic already replaces Waybar/Mako/Swaylock/Rofi on any install (see below), and keeps Omarchy's idle screensaver working through Aphotic's own `hypridle` config instead of dropping it. Verified on a fresh Omarchy ISO install, full out-of-box setup.
+- **EndeavourOS, installed with Desktop Environment: None**: architecturally identical to a minimal Arch/AUR install, with no competing DE to account for. `./install.sh`, reboot, remove the install media.
+
+Other Arch-based derivatives (Manjaro and similar) may happen to work if their package/AUR layout matches upstream Arch closely enough, but they aren't tested or officially supported beyond the two above. Issues specific to an untested derivative are lower priority than issues on plain Arch, Omarchy, or EndeavourOS.
 
 ### Not supported
 
@@ -37,6 +40,8 @@ These are the actual components Aphotic installs and configures, per the README'
 | Audio Visualizer | [Cava](https://github.com/karlstav/cava) |
 
 **Waybar, Mako, Swaylock, and Rofi are retired** — the Quickshell shell (hand-vendored QML checked into the repo, not an installed dependency) replaces all four natively: the bar, notifications, the lock screen, and the launcher (app search, clipboard history, emoji picker, window switcher, wallpaper picker, and power menu — see [Supported Features](Supported-Features)). Neither profile installs Rofi, and nothing in the repo launches it. If you're coming from an older clone or a guide that references any of those four, treat it as stale.
+
+On **Omarchy** specifically, this same replacement extends to Omarchy's own bar, notifications, and lock screen: Aphotic's shell fully replaces them. This loses no real functionality. Aphotic's own `hypridle`-driven lock already covers what Omarchy's shell-based lock provided, and everything else Omarchy-specific (fcitx5, tailscale, crash-watch, the `omarchy` CLI itself, the idle screensaver) is a separate systemd service or standalone binary that keeps working untouched.
 
 ## Profiles
 

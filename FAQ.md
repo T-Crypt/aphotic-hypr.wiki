@@ -16,7 +16,7 @@ Most rices are a snapshot you copy over your own config and hope for the best. A
 
 ### Is Aphotic-Hypr only for Arch Linux?
 
-Yes. It assumes an Arch/AUR base throughout the installer and hasn't been tested on other distributions — no distro branching is planned. See [Compatibility](Compatibility) for exactly what is and isn't supported.
+It assumes an Arch/AUR base throughout the installer, but that covers more than plain Arch. [Omarchy](https://omarchy.org/) and EndeavourOS (installed with Desktop Environment: None) are both tested and supported directly. See [Compatibility](Compatibility) for exactly what's supported and what each distro needs, if anything.
 
 ## Installation
 

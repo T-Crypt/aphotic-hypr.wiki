@@ -2,6 +2,16 @@
 
 > These notes track real, shipped changes — sourced from the repo's own version-bump commits and [`RELEASE_NOTES.md`](https://github.com/T-Crypt/Aphotic-Hypr/blob/main/RELEASE_NOTES.md), not a projected roadmap. For the granular commit-by-commit history behind any entry, see the [compare view](https://github.com/T-Crypt/Aphotic-Hypr/commits/main) on GitHub.
 
+## v2.0.3 — September 5, 2026
+
+**Omarchy is now a supported install target**, verified on a fresh Omarchy ISO install (full out-of-box setup). EndeavourOS installed with Desktop Environment: None is also supported, as the same Arch/AUR base as a minimal install. See [Compatibility](Compatibility) for what's different on Omarchy and why.
+
+- Fixed Omarchy's own pacman-update guard blocking `install.sh`'s package sync on every fresh install
+- Fixed the Aphotic shell not actually starting on a fresh install whenever Hyprland was already running (Omarchy's sddm autologin guarantees this every time, but the bug wasn't Omarchy-specific)
+- Fixed a fresh install with no wallpaper picked yet showing solid black instead of the intended empty state
+- Omarchy's own competing desktop shell is now replaced the same way Aphotic already replaces Waybar/Mako/Swaylock/Rofi elsewhere, and its idle screensaver keeps working through Aphotic's own `hypridle` config
+- Default bar style is now `minimal`, docked top/horizontal by default
+
 ## v2.0.0 — August 31, 2026
 
 **Modular plugin architecture** — AI agent capabilities are now independently installable and removable plugins instead of automatic base-shell behavior. See [Plugin System](Plugin-System) for the full design.

@@ -5,9 +5,9 @@ This page covers how to install and set up Aphotic on your system.
 ## Prerequisites
 
 > [!IMPORTANT]
-> Aphotic assumes an Arch/AUR base. It hasn't been tested on other distros and no distro branching is planned.
+> Aphotic assumes an Arch/AUR base. Tested and supported on plain Arch and on [Omarchy](https://omarchy.org/). EndeavourOS installed with Desktop Environment: None also works. It's the same Arch/AUR base as a minimal install. See [Compatibility](Compatibility) for distro-specific notes.
 
-- Arch Linux or a derivative
+- Arch Linux, [Omarchy](https://omarchy.org/), EndeavourOS (Desktop Environment: None), or a similar Arch/AUR derivative
 - Hyprland installed and working
 - An AUR helper (`yay` or `paru`) for AUR packages the profile/layers pull in
 - Internet connection for package installation
