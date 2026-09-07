@@ -2,6 +2,8 @@
 
 Nearly every keybind lives in one place — [`Configs/hypr/keybinds.lua`](https://github.com/T-Crypt/Aphotic-Hypr/blob/main/Configs/hypr/keybinds.lua) — grouped exactly as below. Every `qs -c aphotic ipc call ...` target the shell exposes has a keybind; anything below not bound to a key is intentionally IPC-only (scriptable, but not meant to be memorized). One exception: `SUPER+SHIFT+W` (see Quickshell Surfaces below) is bound at runtime by the shell itself, not `keybinds.lua`, because it only exists while a plugin needs it.
 
+The keybinds cheatsheet (`SUPER+K`) and the launcher's `!` mode both read Hyprland's own live bind table, not this page or `keybinds.lua` directly — so after editing `keybinds.lua` or pulling an update that changes it, run `aphotic reload --full` (or fully restart Hyprland) to see the change reflected there. A plain `aphotic reload` only reloads Quickshell's own modules and never touches Hyprland's bind table.
+
 ## Launcher
 
 See [Supported Features](Supported-Features) for what each prefix mode does inside the launcher.
@@ -23,6 +25,7 @@ See [Supported Features](Supported-Features) for what each prefix mode does insi
 | <kbd>Super</kbd> + <kbd>Ctrl</kbd> + <kbd>W</kbd> | Open the launcher's wallpaper picker directly |
 | <kbd>Super</kbd> + <kbd>,</kbd> / <kbd>Super</kbd> + <kbd>.</kbd> | Cycle to the previous/next theme (`aphotic theme prev`/`next`) |
 | <kbd>Super</kbd> + <kbd>B</kbd> | Restart the Quickshell daemon (`aphotic-shell.service`) |
+| <kbd>Super</kbd> + <kbd>Shift</kbd> + <kbd>B</kbd> | Aphotic recovery surface — the one bind that still works when the shell itself won't start |
 
 ## Quickshell Surfaces
 
@@ -39,7 +42,10 @@ See [Supported Features](Supported-Features) for what each prefix mode does insi
 | <kbd>Super</kbd> + <kbd>Backspace</kbd> | Session / power menu — lock, suspend, log out, hibernate, reboot, shut down |
 | <kbd>Super</kbd> + <kbd>M</kbd> | `wlogout` (fallback power menu) |
 | <kbd>Super</kbd> + <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>B</kbd> | Cycle bar style (Full → Dock → Taskbar → Minimal → Capsule) |
-| <kbd>Super</kbd> + <kbd>Shift</kbd> + <kbd>W</kbd> | Open the plugin workspace host — only bound while an installed plugin registers one (e.g. Agent Audit); see [Supported Features](Supported-Features#workspace-host). Unlike every other bind on this page, this one is set at runtime, not in `keybinds.lua` |
+| <kbd>Super</kbd> + <kbd>Shift</kbd> + <kbd>W</kbd> | Open the plugin workspace host — only bound while an installed plugin registers one (e.g. Agent Audit, Dev Ports); see [Supported Features](Supported-Features#workspace-host). Unlike every other bind on this page, this one is set at runtime, not in `keybinds.lua` |
+| <kbd>Super</kbd> + <kbd>K</kbd> | Toggle the keybinds cheatsheet |
+
+> `SUPER+SHIFT+W` needs two things at once: a plugin installed that registers a workspace surface, and that plugin's required capability layer active in your installed profile. If a workspace plugin is installed but the combo still does nothing, run `aphotic doctor` — a `no layers recorded in aphotic.toml` line there means the layer check has nothing to match against, which is also what leaves the Settings → System profile reading blank.
 
 ## Screen Capture
 

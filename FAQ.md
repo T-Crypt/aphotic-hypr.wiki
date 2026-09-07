@@ -60,6 +60,16 @@ Anything listed in `profiles/custom_apps.lst` is folded into the resolved packag
 
 Add your own bindings to `~/.config/hypr/custom.lua`. The installer never overwrites this file once it exists, so your customizations survive updates and re-runs. See [Keybindings](Keybindings) for the full default reference.
 
+### What if my shell isn't started?
+
+`SUPER+T` opens a terminal even with the shell down, since it's a Hyprland bind, not something Quickshell provides. From there:
+
+```bash
+aphotic reload   # restarts the Quickshell daemon
+```
+
+If that doesn't bring it back, run `aphotic doctor` — it checks whether `aphotic-shell.service` is actually deployed and enabled, along with the rest of your dependency/config state, and tells you what's missing. See [Troubleshooting](Troubleshooting) for what to do with what it reports.
+
 ## Theming
 
 ### Why isn't Firefox picking up my theme?
