@@ -101,6 +101,7 @@ aphotic plugin update <name>                                  # refresh a plugin
 aphotic plugin enable|disable <name>
 aphotic plugin remove <name>
 aphotic plugin trust-security-index / untrust-security-index  # opt into (or back out of) the security-category index
+aphotic plugin validate <dir>                                  # check a plugin folder before installing it
 ```
 
 `aphotic plugin list` flags installed files that have drifted from the registry — if the on-disk version of a plugin doesn't match what `plugins.json` records, it shows a drift indicator so you know an update is available.
@@ -109,6 +110,7 @@ Settings → Plugins covers the same ground with a GUI: an **Installed** list (e
 
 ## See also
 
+- [Build a Plugin](Build-a-Plugin) — a worked tutorial: manifest, component, validate, test, publish
 - [Agent Graph](Agent-Graph) — the flagship `ui-surface` plugin and the three `harness-hook` plugins it pairs with
 - [Supported Features](Supported-Features) — where the plugin system fits among everything else
 - [CLI Reference](CLI-Reference) — full command syntax

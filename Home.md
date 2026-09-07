@@ -24,6 +24,7 @@ The visible layer is a single hand-vendored [Quickshell](https://quickshell.org)
 - [Bar Styles](Bar-Styles) — the four swappable bar styles, per-style options
 - [Agent Graph](Agent-Graph) — the live agentic-workflow visualizer, how the opt-in works, what's collected
 - [Plugin System](Plugin-System) — the manifest format, capability model, and full plugin roster
+- [Build a Plugin](Build-a-Plugin) — a worked tutorial, start to finish
 - [Theming](Theming) — how wallpaper-driven color generation works
 - [Keybindings](Keybindings) — every default shortcut
 - [CLI Reference](CLI-Reference) — every `aphotic` command
