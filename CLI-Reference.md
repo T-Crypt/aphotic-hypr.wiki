@@ -46,6 +46,8 @@
 | `aphotic vpn autostart` | Connect only if `Settings.vpnAutoConnect` is true — called from startup, not meant to be run by hand. |
 | `aphotic sddm sync` | Copy the current wallpaper into the SDDM theme and rewrite its background line. Needs passwordless `sudo` for `cp`/`sed` to run automatically; otherwise warns and no-ops (see the commands README in the repo for the sudoers drop-in). |
 | `aphotic sddm greeting [text]` | Set (or print, with no text) the login screen's greeting. |
+| `aphotic displaymanager [status\|switch <sddm\|greetd> --confirm-tested]` | Report the active display manager, or switch between SDDM and the optional greetd preview only after manual validation. |
+| `aphotic greeter [sync]` | Copy the active palette and wallpaper into the optional greetd greeter snapshot. |
 
 ## Lifecycle
 
@@ -57,10 +59,13 @@
 | `aphotic backup clean [--keep N]` | Prune old snapshots (default: keep 10). |
 | `aphotic restore [--populate\|--overwrite]` | Deploy Aphotic's own default configs on top of (or into) your live config. `--populate` (default) only fills in files that don't exist yet; `--overwrite` backs up first, then overwrites. |
 | `aphotic update [--dots-only]` | `git pull` → `restore --populate` → `reload --full`, in one step. `--dots-only` just pulls, skipping the restore + reload. |
+| `aphotic sync [--check\|--json\|--no-pull]` | Config-only update: pull, re-deploy the shell, refresh plugins, and report missing profile packages without installing them. `--check` only reports state. |
 | `aphotic whatsnew [--force]` | Shows the release-notes banner (via `hyprctl notify`) if the installed version changed since it was last shown. `--force` shows the current version's banner even if already seen. |
 | `aphotic report new <name>` | Scaffold a new pentest/CTF engagement directory with a report template. |
 | `aphotic report list` | List existing engagements. |
 | `aphotic report render <name>` | Render an engagement's `report.md` to PDF via `pandoc`. |
+| `aphotic safemode <on\|off\|status>` | Hold all plugins back so the core shell can start, then restore normal loading when ready. |
+| `aphotic recovery <status\|present\|menu\|apply\|clear>` | Diagnose repeated shell startup failures and offer recovery actions without requiring a running shell. |
 
 ## AI
 

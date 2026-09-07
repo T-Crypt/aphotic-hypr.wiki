@@ -2,6 +2,10 @@
 
 > These notes track real, shipped changes — sourced from the repo's own version-bump commits and [`RELEASE_NOTES.md`](https://github.com/T-Crypt/Aphotic-Hypr/blob/main/RELEASE_NOTES.md), not a projected roadmap. For the granular commit-by-commit history behind any entry, see the [compare view](https://github.com/T-Crypt/Aphotic-Hypr/commits/main) on GitHub.
 
+## v2.0.4 — September 6, 2026
+
+**Desktop Pets** now ship with three drawn, theme-recolored companions: Lumen, Cipher, and Kozumi. Install the Desktop Pet plugin to add one as an optional desktop overlay.
+
 ## v2.0.3 — September 5, 2026
 
 **Omarchy is now a supported install target**, verified on a fresh Omarchy ISO install (full out-of-box setup). EndeavourOS installed with Desktop Environment: None is also supported, as the same Arch/AUR base as a minimal install. See [Compatibility](Compatibility) for what's different on Omarchy and why.
