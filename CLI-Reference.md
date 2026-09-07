@@ -10,7 +10,9 @@
 |---|---|
 | `aphotic shell [-d\|--daemon]` | Starts `qs -c aphotic` (the Quickshell daemon); `-d` backgrounds it. Any other args forward straight through to `qs -c aphotic ipc call ...`. |
 | `aphotic reload [--full\|--modules-only]` | Reloads Quickshell modules; `--full` also runs `hyprctl reload`. `--modules-only` is the default. |
-| `aphotic doctor` | Dependency + config checks — the same output Settings → System's live doctor panel shows. |
+| `aphotic doctor` | Dependency, path, and layer/plugin coherence checks, plus checkout version drift against the cached `origin/main` ref — the same output Settings → System's live doctor panel shows. |
+| `aphotic status [--json]` | One-screen snapshot: profile, layers, plugin ok/missing/extra/disabled counts (when `aphotic.toml` declares `[plugins]`), checkout drift, daemon/display-manager state. |
+| `aphotic diff [--json]` | Full drift report against `aphotic.toml` — missing packages, per-plugin missing/extra, daemon/display-manager state, checkout drift — plus a changes-required count. Read-only; `aphotic reconcile` acts on it. |
 | `aphotic agent usage-update` | Parses local Claude Code/Codex transcripts and writes `agent-usage.json` — what the bar's agent icon's usage panel reads. Run automatically every 15 minutes by a systemd timer when the `ai` layer is on; see [Agentic Workflows](Agentic-Workflows). |
 
 ## Config
@@ -61,6 +63,8 @@
 | `aphotic restore [--populate\|--overwrite]` | Deploy Aphotic's own default configs on top of (or into) your live config. `--populate` (default) only fills in files that don't exist yet; `--overwrite` backs up first, then overwrites. |
 | `aphotic update [--dots-only]` | `git pull` → `restore --populate` → `reload --full`, in one step. `--dots-only` just pulls, skipping the restore + reload. |
 | `aphotic sync [--check\|--json\|--no-pull]` | Config-only update: pull, re-deploy the shell, refresh plugins, and report missing profile packages without installing them. `--check` only reports state. |
+| `aphotic reconcile [--apply] [--json]` | Converge installed plugins to match `aphotic.toml`'s `[plugins]` list. Dry run by default, printing what would change; `--apply` enables/disables plugins to match (never installs one it doesn't have), snapshotting first so `aphotic rollback` can undo it. |
+| `aphotic rollback [--yes]` | Restore the most recent pre-reconcile snapshot — a thin wrapper over `aphotic backup revert`. |
 | `aphotic whatsnew [--force]` | Shows the release-notes banner (via `hyprctl notify`) if the installed version changed since it was last shown. `--force` shows the current version's banner even if already seen. |
 | `aphotic report new <name>` | Scaffold a new pentest/CTF engagement directory with a report template. |
 | `aphotic report list` | List existing engagements. |
