@@ -42,9 +42,12 @@ unwire = "hooks/unwire.sh"
 | Block | Hosted where | Notes |
 |---|---|---|
 | `[ui.dashboard_tab]` | Command Center (`SUPER+D`) | The original kind. `id`/`icon`/`label`/`component`, optionally `requires_layer`/`requires_data`. |
-| `[ui.notch_tile]` | The notch popout | Same shape as a dashboard tab, docked into the notch instead. |
+| `[ui.notch_tile]` | The notch popout | Same shape as a dashboard tab, docked into the notch instead, alongside the two core tiles (Processes, Commands) every install already has. |
 | `[ui.settings_pane]` | Settings, docked into an existing category | Adds `parent` (the category id it docks into, e.g. `"ai"` or `"appearance"`) instead of claiming its own rail entry — the rail is a fixed length by design. |
 | `[ui.overlay]` | A layer-shell window core owns and budgets | Adds `anchor`, `width`, `height` — core sizes and positions a real `PanelWindow` from these once and never renegotiates it; the plugin ships a plain `Item`, never its own window. This is what a fully click-through, always-on-screen surface (a pet, an audio visualiser) needs, without letting third-party code own real window geometry. |
+| `[ui.fullscreen-overlay]` | A dedicated fullscreen, exclusive-input layer-shell window, built and torn down around a `trigger` | For a surface that needs the whole screen and real keyboard focus while it's open, not a fixed-budget always-on overlay. |
+| `[ui.workspace]` | The `SUPER+SHIFT+W` workspace plane | A full workspace-shaped tool surface — see [Supported Features](Supported-Features#workspace-host). The keybind itself only exists at runtime while at least one enabled plugin registers this surface; with none installed there's nothing to open and no key is bound. **Agent Audit** is the first plugin built on it. |
+| `[ui.pet_action]` (and `[ui.pet_action_2]`, `[ui.pet_action_3]`) | The pet plugin's own action menu | Numbered sections rather than an array — the shared TOML reader has no arrays-of-tables — capped at three entries per plugin. The first surface kind where one plugin can register more than one entry. |
 
 `requires_layer`/`requires_data` are both optional on every kind above. Omit both and the surface is available on every install — `PluginRegistry` treats an empty gate as "no gate," not as "gated on nothing being true."
 
@@ -65,6 +68,7 @@ A plugin declares one or more capability tags in `[plugin].capabilities`. Each u
 | `profile` | Registers a headless, install-profile-shaped component (`[profile]`) that participates in the Resource Engine's negotiation (claims, yields, phase changes) the same way core's own profile detectors do — for domain behavior that has no UI surface of its own, just system coordination. | **Gaming Profile** |
 | `profile-hook` | Fires on a registered profile's phase changes (activate/deactivate), for a plugin that needs to react to another plugin's `profile` rather than owning one itself. | **OpenRGB Sync** |
 | `agent-event-hook` | Fires on live AI-agent session events (the same `agent-events.jsonl` stream Agent Graph reads), for a plugin that wants to react to agent activity without needing the full graph UI. | **OpenRGB Sync** |
+| `action` | Contributes a named, invokable action (`[action]` through `[action_5]`, up to five per plugin) rather than a place to draw — it turns up wherever the shell offers actions (the notch's Commands tile, `aphotic action <id>`) instead of being registered once per surface that wants it. Namespaced by install name (`pet.switchPet`), so no core file or other plugin ever names it directly. | **Desktop Pet** (Switch pet) |
 
 `[owns]` is informational, not an auto-revert list: `config_keys`/`external_config` show up in `aphotic plugin list --json` and Settings → Plugins so a plugin's footprint stays auditable, but removing a plugin doesn't reset those keys to their built-in defaults — a stale `agentGraphQuality` value, for instance, causes no dead UI or drift on its own, and a reinstall just picks the same value back up. Files and UI surfaces *do* get removed symmetrically on `aphotic plugin remove` — that part is a hard guarantee, not just a convention.
 
@@ -72,23 +76,27 @@ A plugin declares one or more capability tags in `[plugin].capabilities`. Each u
 
 All distributed from the separate [`aphotic-plugins`](https://github.com/T-Crypt/aphotic-plugins) repo — `aphotic plugin install <name>` clones it locally the first time, then just copies the one plugin out of it.
 
+15 plugins as of this writing, `aphotic plugin list --remote` is always the current count:
+
 | Plugin | Category | Capabilities | What it does |
 |---|---|---|---|
-| **Agent Graph** | ai | `ui-surface` | The live tool-call graph + replay transport (`SUPER+D`'s Command Center tab), plus its own Settings section. Activates only once the `ai` layer is enabled *and* a harness is actually configured — a bare Ollama-only setup has nothing for it to render. See [Agent Graph](Agent-Graph). |
-| **Agent Notch Tile** | ai | `ui-surface` | Notch tile for AI harnesses: waiting-for-input badge, active harness/phase, and the local provider's GPU VRAM claim. |
-| **claude-hooks** | ai | `harness-hook` | Wires Claude Code's own hook payload straight into `~/.claude/settings.json` — no translator needed, its payload already matches the shared `agent_hook.py` sink's expected shape. |
+| **Agent Graph** | ai | `ui-surface` | The live tool-call graph + replay transport (`SUPER+D`'s Command Center tab), plus its own Settings section. Activates only once the `ai` layer is enabled *and* a harness is actually configured — a bare Ollama-only setup has nothing for it to render. See [Agentic Workflows](Agentic-Workflows). |
+| **Agent Audit** | ai | `ui-surface` | A workspace-hosted (`[ui.workspace]`, `SUPER+SHIFT+W`) run-evidence inspector: live activity plus replay timelines over the same local event history Agent Graph draws from. |
+| **Agent Notch Tile** | ai | `ui-surface` | Notch tile for AI harnesses: waiting-for-input badge, active harness/phase, live subagent count, today's token usage, and the local provider's GPU VRAM claim. |
+| **claude-hooks** | ai | `harness-hook` | Wires Claude Code's own hook payload straight into `~/.claude/settings.json` — no translator needed, its payload already matches the shared `agent_hook.py` sink's expected shape — and claims the `statusLine` slot to read quota windows. |
 | **codex-hooks** | ai | `harness-hook` | Wires a translator (Codex's tool-name aliases and event-field names differ slightly from Claude's) into `~/.codex/hooks.json`. |
 | **opencode-hooks** | ai | `harness-hook` | Symlinks a translator into OpenCode's plugin auto-discovery directory (`~/.config/opencode/plugins/`) — no config-file edit needed, OpenCode loads any `.js`/`.ts` file dropped there. |
-| **Hardware Advisor** | ai | `ui-surface`, `cli` | Hardware-aware local model recommendations from `llmfit`, docked into the AI Settings pane, plus `aphotic ai fit` for the same from the CLI. |
+| **Hardware Advisor** (`llm-fit`) | ai | `ui-surface`, `cli` | Hardware-aware local model recommendations from `llmfit`, docked into the AI Settings pane, plus `aphotic ai fit` for the same from the CLI. |
 | **Dev Notch Tile** | dev | `ui-surface` | Notch tile for the Dev profile: open project, lifecycle phase, resource claims, a badge when a lockfile drifts from its manifest. |
 | **direnv Notice** | dev | `project-hook` | Notifies you when a project opened from the launcher's `@` mode has an `.envrc`, so you know to review/allow it. |
 | **Gaming Profile** | gaming | `profile` | Gamemode detection, do-not-disturb while you play, and a foreground GPU VRAM claim so a local model yields the memory. |
 | **OpenRGB Sync** | theming | `theme-hook`, `profile-hook`, `agent-event-hook` | Syncs RGB lighting to the active theme's accent, and reacts to the Gaming profile and live AI-agent sessions. |
-| **Desktop Pet** | theming | `ui-surface` | A small creature living at the bottom of the desktop (an `[ui.overlay]` surface) — built-in anglerfish, or a custom sprite-sheet pet dropped into `~/.config/aphotic/pets/`. Ungated: works on every install. |
+| **Deep Signal Screensaver** | theming | `ui-surface`, `cli` | An idle screensaver (`[ui.fullscreen-overlay]`, `trigger = "idle"`): the wordmark resolves out of noise like a signal surfacing from deep water, over a drift of bioluminescent particles, coloured from whatever theme is active. |
+| **Desktop Pet** | theming | `ui-surface`, `action` | A creature that lives on the desktop — drag it anywhere (`anchor = "free"`), it wanders its own patch, wears the theme, and reacts when clicked. Five sprite skins ship built in, or drop a custom sprite sheet into `~/.config/aphotic/pets/`. Its own base-layer action menu (`[ui.pet_action]`, capped at three entries) and a `switchPet` action other surfaces can invoke. Ungated: works on every install. |
 | **Spectrum** | core | `ui-surface` | An audio spectrum along the bottom of the screen, painted in the live theme accent, asleep whenever nothing is playing — another `[ui.overlay]` surface, with its own intensity/smoothing sliders docked into Appearance. Ungated: works on every install. |
 | **Workspace Session Log** | productivity | `workspace-hook` | Keeps a local, timestamped log of when each Workspace Profile launches. |
 
-Installing all three harness-hook plugins for the harnesses you actually use, plus `agent-graph`, reproduces the exact live-tracking behavior that used to be bundled automatically into the `ai` layer before the plugin architecture landed (v2.0.0) — see [Agent Graph](Agent-Graph)'s "Turning it on" section for the one-time setup.
+Installing all three harness-hook plugins for the harnesses you actually use, plus `agent-graph`/`agent-audit`/`agent-notch-tile`, reproduces the exact live-tracking behavior that used to be bundled automatically into the `ai` layer before the plugin architecture landed (v2.0.0) — see [Agentic Workflows](Agentic-Workflows)'s "Turning it on" section for the one-time setup.
 
 Two plugins above — **Desktop Pet** and **Spectrum** — are deliberately ungated: they declare no `requires_layer` and no `requires_data`, so they're relevant to every install regardless of profile or layers, unlike everything else in this table which answers to a specific layer or category.
 
@@ -111,6 +119,6 @@ Settings → Plugins covers the same ground with a GUI: an **Installed** list (e
 ## See also
 
 - [Build a Plugin](Build-a-Plugin) — a worked tutorial: manifest, component, validate, test, publish
-- [Agent Graph](Agent-Graph) — the flagship `ui-surface` plugin and the three `harness-hook` plugins it pairs with
+- [Agentic Workflows](Agentic-Workflows) — the flagship `ui-surface` plugins (Agent Graph, Agent Audit, Agent Notch Tile) and the three `harness-hook` plugins they pair with
 - [Supported Features](Supported-Features) — where the plugin system fits among everything else
 - [CLI Reference](CLI-Reference) — full command syntax

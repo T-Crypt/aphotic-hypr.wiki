@@ -23,13 +23,13 @@
 - Agent Graph and each harness's live session tracking (Claude Code, Codex, OpenCode) split into separate opt-in plugins (`agent-graph`, `claude-hooks`, `codex-hooks`, `opencode-hooks`), distributed from the new [`aphotic-plugins`](https://github.com/T-Crypt/aphotic-plugins) repo
 - New `harness-hook` plugin capability, for a plugin that wires itself into a different program's own config (Claude Code's `settings.json`, Codex's `hooks.json`, OpenCode's plugin auto-discovery directory)
 - The bar's agent icon now reflects installed-and-enabled plugins, not mere harness-process presence
-- **Upgrading from 1.x**: run `aphotic plugin install <name>` for each harness you use, plus `agent-graph`, to restore the live-tracking behavior that used to be automatic — see [Agent Graph](Agent-Graph)'s "Turning it on" section
+- **Upgrading from 1.x**: run `aphotic plugin install <name>` for each harness you use, plus `agent-graph`, to restore the live-tracking behavior that used to be automatic — see [Agentic Workflows](Agentic-Workflows)'s "Turning it on" section
 
 See the [GitHub Release](https://github.com/T-Crypt/Aphotic-Hypr/releases/tag/v2.0.0) for the full changelog.
 
 ## v1.2.0 — August 29, 2026
 
-**Agent Graph** — a live, zoomable node graph of a Claude Code session's tool calls as they happen, with a replay transport for finished runs. Fully opt-in behind the `ai` layer. See [Agent Graph](Agent-Graph) for how it works and exactly what's collected.
+**Agent Graph** — a live, zoomable node graph of a Claude Code session's tool calls as they happen, with a replay transport for finished runs. Fully opt-in behind the `ai` layer. See [Agentic Workflows](Agentic-Workflows) for how it works and exactly what's collected.
 
 - Live Agent Graph tab in the Command Center, plus per-run replay archives
 - `aphotic whatsnew` — Hyprland-native release-note banners (`hyprctl notify`) shown once on first login after an update

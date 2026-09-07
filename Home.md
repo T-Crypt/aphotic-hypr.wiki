@@ -8,11 +8,12 @@ Welcome to the documentation for **Aphotic** — a Hyprland setup built for four
 
 Aphotic is a declarative Hyprland dotfiles collection. Instead of one fixed setup, you pick a **base profile** (`minimal` or `full`) and layer on any combination of **layers** (`gaming`, `dev`, `ai`, `exploit` and its sublayers) — all resolved from plain TOML data, not hardcoded install-script logic.
 
-The visible layer is a single hand-vendored [Quickshell](https://quickshell.org) shell that fully replaces Waybar, Mako, Swaylock, and Rofi: one bar (in four swappable styles), one launcher, real notifications, a Command Center dashboard, a full-screen Settings control center, and an always-ready AI chat popout — all reskinned live from whatever wallpaper is active, no rebuild or relogin required.
+The visible layer is a single hand-vendored [Quickshell](https://quickshell.org) shell that fully replaces Waybar, Mako, Swaylock, and Rofi: one bar (in five swappable styles), a status notch, one launcher, real notifications, a Command Center dashboard, a full-screen Settings control center, and an always-ready AI chat popout — all reskinned live from whatever wallpaper is active, no rebuild or relogin required.
 
 ## Quick Links
 
 **Start here**
+- [Why Aphotic](Why) — the problem this was built to solve, and why it's modular
 - [Getting Started](Getting-Started) — install and take your first steps
 - [Installation](Installation) — full flag reference, updating, uninstalling, the backup system
 - [Profiles & Layers](Profiles-and-Layers) — what each base profile and layer actually installs
@@ -21,8 +22,9 @@ The visible layer is a single hand-vendored [Quickshell](https://quickshell.org)
 **Using Aphotic**
 - [Supported Features](Supported-Features) — the full feature list
 - [Command Center](Command-Center) — the `Super+D` dashboard overlay, tab by tab
-- [Bar Styles](Bar-Styles) — the four swappable bar styles, per-style options
-- [Agent Graph](Agent-Graph) — the live agentic-workflow visualizer, how the opt-in works, what's collected
+- [Bar Styles](Bar-Styles) — the five swappable bar styles, per-style options
+- [Agentic Workflows](Agentic-Workflows) — every surface where AI activity shows up, how the opt-ins work, what's collected
+- [Resource Engine](Resource-Engine) — how Aphotic arbitrates a GPU (or other finite resource) between two competing workloads instead of letting one crash
 - [Plugin System](Plugin-System) — the manifest format, capability model, and full plugin roster
 - [Build a Plugin](Build-a-Plugin) — a worked tutorial, start to finish
 - [Theming](Theming) — how wallpaper-driven color generation works
@@ -46,6 +48,8 @@ The visible layer is a single hand-vendored [Quickshell](https://quickshell.org)
 - [Project Status](Project-Status) — where things stand right now
 
 ## The four identities
+
+See [Why Aphotic](Why) for the problem that put these four on one desktop in the first place.
 
 - **Developer** — the `dev` layer (Neovim, tmux, fzf, ripgrep, fd, lazygit), the launcher's `@` project-switcher mode, VS Code with live wallust theming.
 - **Gaming** — the `gaming` layer (GameMode, MangoHud, Steam).

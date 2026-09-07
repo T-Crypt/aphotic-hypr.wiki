@@ -86,7 +86,7 @@ Aphotic detects your saved `aphotic.toml` and re-resolves your profile/layers ag
 > aphotic plugin install claude-hooks     # or codex-hooks / opencode-hooks
 > aphotic plugin install agent-graph
 > ```
-> Without this, the bar's agent icon and the Agent Graph tab will be absent. See [Agent Graph](Agent-Graph) for details.
+> Without this, the bar's agent icon and the Agent Graph tab will be absent. See [Agentic Workflows](Agentic-Workflows) for details.
 
 ## Uninstalling
 
@@ -114,6 +114,7 @@ Package removal happens behind its own separate confirmation.
 | `--with-assistant` | Installs the Aphotic Assistant (local chatbot, needs an NVIDIA GPU; implies the `ai` layer). |
 | `--no-assistant` | Skips the Aphotic Assistant, doesn't ask. |
 | `--config-only` | Config sync only: back up, copy `Configs/` over `~/.config/`, restart the shell. No package installs, no system prep, no wizard. This is the fast path after a `git pull`. |
+| `--with-greetd-preview` | Deploys the greetd/Quickshell login greeter as an inert scaffold — does **not** enable greetd or touch SDDM. Validate it manually first (see `aphotic displaymanager` in [CLI Reference](CLI-Reference)), then switch with `aphotic displaymanager switch greetd --confirm-tested`. Needs a full run, not `--config-only`. |
 | `--dry-run` | Prints the full resolved install plan and exits — nothing is installed, backed up, or written. |
 | `--no-backup` | Skips the pre-install config snapshot. Off by default; use with intent. |
 | `--keep-backups <N>` | How many timestamped backups to retain before pruning. Defaults to 5. |

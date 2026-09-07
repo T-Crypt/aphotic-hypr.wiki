@@ -73,7 +73,7 @@ Add your own applications to `profiles/custom_apps.lst`. They're folded into the
 
 Aphotic replaces Waybar, Mako, Swaylock, and Rofi with one hand-vendored Quickshell shell:
 
-- **Bar** — four swappable styles: **Full** (dockable, pill/square background), **Dock** (floating macOS-style app dock), **Taskbar** (Windows-style grouped task list), **Minimal** (thin single-accent icon strip). Switch live via Settings → Bar, `aphotic bar style <name>`, or cycle with <kbd>Super</kbd>+<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>B</kbd>.
+- **Bar** — five swappable styles: **Full** (dockable, pill/square background), **Dock** (floating macOS-style app dock), **Taskbar** (Windows-style grouped task list), **Minimal** (thin single-accent icon strip), **Capsule** (a single floating modular pill). Switch live via Settings → Bar, `aphotic bar style <name>`, or cycle with <kbd>Super</kbd>+<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>B</kbd>.
 - **Launcher** (<kbd>Super</kbd>+<kbd>A</kbd>) — one search box, mode switched by a prefix: nothing for apps, `>` clipboard history, `:` emoji, `/` window switching, `~` wallpaper, `@` jump to a project.
 - **Notifications** — real popup toasts, top-right, cleared with <kbd>Super</kbd>+<kbd>Shift</kbd>+<kbd>N</kbd>.
 - **Lock screen** — a real `ext-session-lock-v1` surface with real PAM auth, <kbd>Super</kbd>+<kbd>L</kbd>.

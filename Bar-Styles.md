@@ -1,8 +1,8 @@
 # Bar Styles
 
-The bar isn't one fixed layout with a cosmetic skin toggle — it's four structurally different layouts, switchable live from Settings, a CLI command, or a keybind, with no shell restart. This page covers all four in depth. For the one-line summary, see [Supported Features](Supported-Features).
+The bar isn't one fixed layout with a cosmetic skin toggle — it's five structurally different layouts, switchable live from Settings, a CLI command, or a keybind, with no shell restart. This page covers all five in depth. For the one-line summary, see [Supported Features](Supported-Features).
 
-## The four styles
+## The five styles
 
 | Style | What it is | Position support |
 |---|---|---|
@@ -10,14 +10,15 @@ The bar isn't one fixed layout with a cosmetic skin toggle — it's four structu
 | **Dock** | A floating macOS-style app dock — pinned + running apps, hover-proximity magnification, its own auto-hide | Horizontal-first; side placement allowed but flagged, see below |
 | **Taskbar** | A Windows-style grouped task list with a start button that opens the existing launcher | Horizontal-first; same flag |
 | **Minimal** | A thin, single-accent-color strip — icon-only except the clock (Omarchy-inspired) | Horizontal-first; same flag |
+| **Capsule** | A single self-sizing floating pill of modular pieces — workspaces, clock, agent status, status icons, an optional media chip — instead of a strip spanning the edge | Its own floating window, works in any position; see below |
 
-All four are switchable live: picking a different one swaps the running bar's content immediately, no reload.
+All five are switchable live: picking a different one swaps the running bar's content immediately, no reload.
 
 ## Switching styles
 
-- **Settings → Bar** — four live, real (not screenshot) previews scaled down, click to switch.
-- **CLI**: `aphotic bar style <full|dock|taskbar|minimal>`, `aphotic bar cycle`. See [CLI Reference](CLI-Reference).
-- **Keybind**: <kbd>Super</kbd>+<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>B</kbd> cycles `full → dock → taskbar → minimal → full → ...`. See [Keybindings](Keybindings).
+- **Settings → Bar** — five live, real (not screenshot) previews scaled down, click to switch.
+- **CLI**: `aphotic bar style <full|dock|taskbar|minimal|capsule>`, `aphotic bar cycle`. See [CLI Reference](CLI-Reference).
+- **Keybind**: <kbd>Super</kbd>+<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>B</kbd> cycles `full → dock → taskbar → minimal → capsule → full → ...`. See [Keybindings](Keybindings).
 
 All three paths go through the same single entry point (`setBarStyle`/`cycleBarStyle`), so first-selection position defaults and your last-used Full skin are tracked in exactly one place regardless of which trigger you used.
 
@@ -45,6 +46,17 @@ A Windows-style horizontal strip: a start button, then either one entry per runn
 
 Taskbar keeps the same hover-popout behavior Full has on its tray and status icons (Dock and Minimal don't).
 
+## Capsule
+
+The newest style, and structurally the most different of the five: Capsule isn't a strip at all, it's a single floating pill window that never resizes with its own content — the pill's length is a pure function of what's docked inside it plus a configured minimum, so nothing shifts sideways under the pointer when something expands. Left to right (or top to bottom, stacked, in a side placement): workspace dots, a divider, the clock, the agent status indicator, the status-icon cluster, and — when something is playing — a media chip.
+
+- **Media chip** (`Show media in the capsule` in Settings) — appears only while a player is active. Click to pin the expanded view open, or hover to reveal it temporarily (`Expand on hover`); it springs out from the pill's trailing edge rather than opening a separate popout window.
+- **Animated album artwork shape** — the media surface's artwork morphs shape as it expands, purely cosmetic, toggle it off if you'd rather it stay a plain square.
+- **Animate transitions** — the spring-based open/close and auto-hide slide; turning it off makes every state change instant instead of animated.
+- **Auto-hide** — same `autohide` bar-visibility setting the other styles use: the pill slides most of the way off-screen and peeks back on hover or on a workspace switch.
+
+Like Dock, Capsule lives in its own floating overlay window rather than the edge-docked strip Full/Taskbar/Minimal share, so it works in any position without the side-placement caveats those three carry.
+
 ## Minimal
 
 A solid-accent-color strip, icon-only except the clock text. Left to right: workspace dots, a small toggle-indicator cluster, the agent status icon, tray, clock.
@@ -53,7 +65,7 @@ Minimal's indicator cluster is deliberately scoped to **toggle-type** indicators
 
 ## Settings → Bar pane
 
-Each of the four preview cards in Settings → Bar is a real, live, scaled-down instance of that style's actual bar component — not a screenshot or a mockup — so what you see in the picker is exactly what you'll get, live-themed like everything else. Clicking a card switches styles; the miniature bar underneath isn't itself interactive.
+Each of the five preview cards in Settings → Bar is a real, live, scaled-down instance of that style's actual bar component — not a screenshot or a mockup — so what you see in the picker is exactly what you'll get, live-themed like everything else. Clicking a card switches styles; the miniature bar underneath isn't itself interactive.
 
 ### The position-mismatch warning
 
@@ -65,8 +77,8 @@ If you have an existing install with the bar's background set to `minimal` from 
 
 ## Known limitations
 
-- **No real side placement for Dock/Taskbar/Minimal.** All three are horizontal-first designs; a side placement is allowed (with the warning above) but not a first-class layout for any of them.
-- **No hover-popout system on Dock or Minimal.** Full and Taskbar both have the detailed hover panels described above; picking Dock or Minimal currently means losing that layer of detail entirely, not just a cosmetic gap.
+- **No real side placement for Dock/Taskbar/Minimal.** All three are horizontal-first designs; a side placement is allowed (with the warning above) but not a first-class layout for any of them. Capsule doesn't carry this limitation — its floating pill reflows to a stacked layout in a side placement instead of assuming a horizontal strip.
+- **No hover-popout system on Dock, Minimal, or Capsule.** Full and Taskbar both have the detailed hover panels described above; picking any of the other three currently means losing that layer of detail entirely, not just a cosmetic gap. Capsule's media chip is its own separate mechanism, not a stand-in for the status-icon popouts.
 
 ## See also
 

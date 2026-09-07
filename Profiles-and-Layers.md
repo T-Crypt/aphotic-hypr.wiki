@@ -47,7 +47,7 @@ A **layer** is an optional add-on that extends your base profile. Layers are add
 ### AI Layer
 - Ollama (local AI backend) plus [llmfit](https://github.com/AlexsJones/llmfit) hardware-aware model recommendations
 - Enables a 15-minute local usage-tracking timer (aggregate token counts for the bar's agent popout)
-- Unlocks (but doesn't itself install) the Agent Graph tab, AI Chat, Intelligence, and the bar's agent icon — off means those surfaces are absent, not just idle. Live per-session tracking and the Agent Graph tab are separate, opt-in **plugins** on top of this layer, not automatic — see [Plugin System](Plugin-System) and [Agent Graph](Agent-Graph) for exactly what's collected and how to turn each one on
+- Unlocks (but doesn't itself install) the Agent Graph tab, AI Chat, Intelligence, and the bar's agent icon — off means those surfaces are absent, not just idle. Live per-session tracking and the Agent Graph tab are separate, opt-in **plugins** on top of this layer, not automatic — see [Plugin System](Plugin-System) and [Agentic Workflows](Agentic-Workflows) for exactly what's collected and how to turn each one on
 - De-selecting this layer on a re-run disables the usage timer and stops Ollama/`llmfit` from being reinstalled — it doesn't touch any plugin you've installed, since those are opted into (and out of) independently
 
 ### Exploit Layer (and sublayers)

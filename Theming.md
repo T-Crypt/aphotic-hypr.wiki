@@ -122,4 +122,4 @@ Every theme/wallpaper change also fires a best-effort sync (`aphotic sddm sync`)
 - [Architecture](Architecture) — where the theming code and Quickshell services live in the repo
 - [Profiles & Layers](Profiles-and-Layers) — which profile/layer installs the theming stack
 - [Supported Features](Supported-Features) — theming in context with everything else shipped
-- [Agent Graph](Agent-Graph) — an unrelated `ai`-layer feature, but themed the same way as the rest of the shell
+- [Agentic Workflows](Agentic-Workflows) — an unrelated `ai`-layer feature family, but themed the same way as the rest of the shell

@@ -30,7 +30,7 @@ Aphotic-Hypr/
     │   │                            SettingsRow/SettingsGroup/SettingsToggleRow/SettingsPresetRow, Logo, ...)
     │   └── modules/                bar/ (+ real popouts), launcher/ (apps/clip/emoji/windows/wallpaper),
     │                                areapicker/, notifications/, osd/, lock/, session/,
-    │                                dashboard/ (Command Center), settings/ (Control Center, 15 panes)
+    │                                dashboard/ (Command Center), settings/ (Control Center, 16 panes)
     │                                -- Agent Graph itself is no longer here, see below
     ├── hypr/                     hyprland.lua, keybinds.lua, custom.lua (never overwritten, see below)
     └── .local/
@@ -70,7 +70,7 @@ Every install/update snapshots your current configuration first:
 
 ### `ai` layer wiring
 
-Selecting the `ai` layer enables the `aphotic-agent-usage.timer` systemd user unit (token-usage aggregation for the bar's agent icon) and installs Ollama + `llmfit`. It does **not** wire any harness's agent hooks anymore — as of the modular plugin architecture (v2.0.0), Claude Code/Codex/OpenCode hook wiring and Agent Graph are each their own opt-in plugin (`claude-hooks`/`codex-hooks`/`opencode-hooks`/`agent-graph`, installed via `aphotic plugin install <name>`), not something `install.sh` touches. See [Agent Graph](Agent-Graph) for that plugin's own contract, and the main README's [Plugin System](https://github.com/T-Crypt/Aphotic-Hypr#plugin-system) section for how the plugin mechanism itself works.
+Selecting the `ai` layer enables the `aphotic-agent-usage.timer` systemd user unit (token-usage aggregation for the bar's agent icon) and installs Ollama + `llmfit`. It does **not** wire any harness's agent hooks anymore — as of the modular plugin architecture (v2.0.0), Claude Code/Codex/OpenCode hook wiring and Agent Graph are each their own opt-in plugin (`claude-hooks`/`codex-hooks`/`opencode-hooks`/`agent-graph`, installed via `aphotic plugin install <name>`), not something `install.sh` touches. See [Agentic Workflows](Agentic-Workflows) for that plugin's own contract, and the main README's [Plugin System](https://github.com/T-Crypt/Aphotic-Hypr#plugin-system) section for how the plugin mechanism itself works.
 
 ### Config sync only
 
@@ -133,5 +133,6 @@ See [Supported Features](Supported-Features) for the full command list, and [The
 
 - [Profiles & Layers](Profiles-and-Layers) — the base-profile/layer merge system in detail
 - [Theming](Theming) — the wallpaper-driven color pipeline
-- [Agent Graph](Agent-Graph) — what the `ai` layer wires up and what it collects
+- [Agentic Workflows](Agentic-Workflows) — what the `ai` layer wires up and what it collects
+- [Resource Engine](Resource-Engine) — the cross-domain claim arbitration this diagram's `profile/` folder implements
 - [Supported Features](Supported-Features) — everything shipped, at a glance

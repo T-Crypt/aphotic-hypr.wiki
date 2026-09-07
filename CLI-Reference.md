@@ -11,7 +11,7 @@
 | `aphotic shell [-d\|--daemon]` | Starts `qs -c aphotic` (the Quickshell daemon); `-d` backgrounds it. Any other args forward straight through to `qs -c aphotic ipc call ...`. |
 | `aphotic reload [--full\|--modules-only]` | Reloads Quickshell modules; `--full` also runs `hyprctl reload`. `--modules-only` is the default. |
 | `aphotic doctor` | Dependency + config checks — the same output Settings → System's live doctor panel shows. |
-| `aphotic agent usage-update` | Parses local Claude Code/Codex transcripts and writes `agent-usage.json` — what the bar's agent icon's usage panel reads. Run automatically every 15 minutes by a systemd timer when the `ai` layer is on; see [Agent Graph](Agent-Graph). |
+| `aphotic agent usage-update` | Parses local Claude Code/Codex transcripts and writes `agent-usage.json` — what the bar's agent icon's usage panel reads. Run automatically every 15 minutes by a systemd timer when the `ai` layer is on; see [Agentic Workflows](Agentic-Workflows). |
 
 ## Config
 
@@ -32,7 +32,7 @@
 | `aphotic wallpaper --random` | Pick a random wallpaper from the active theme. |
 | `aphotic wallpaper --next` | Advance to the next wallpaper in the active theme, in order. |
 
-| `aphotic bar style <full\|dock\|taskbar\|minimal>` | Switch bar style. See [Bar Styles](Bar-Styles). |
+| `aphotic bar style <full\|dock\|taskbar\|minimal\|capsule>` | Switch bar style. See [Bar Styles](Bar-Styles). |
 | `aphotic bar cycle` | Cycle to the next bar style — also bound to <kbd>Super</kbd>+<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>B</kbd>. |
 | `aphotic plugin list [--remote] [--json] [--category <name>]` | List installed plugins, or browse the remote index. |
 | `aphotic plugin install <name> [--link]` | Install a plugin (`--link` symlinks instead of cloning, for local plugin dev). |
@@ -40,6 +40,7 @@
 | `aphotic plugin enable\|disable <name>` | Toggle a plugin without uninstalling it. |
 | `aphotic plugin remove <name>` | Uninstall a plugin. |
 | `aphotic plugin trust-security-index` / `untrust-security-index` | Opt in (or back out) of the separate, untrusted-by-default security-category plugin index. |
+| `aphotic plugin validate <dir>` | Check a plugin folder before installing it — manifest fields, every declared surface has a matching `[ui.*]` section and vice versa, every referenced component/script/hook path actually exists. Runs against the folder only, nothing installed. |
 | `aphotic vpn status` | Show whether the managed OpenVPN process is up. |
 | `aphotic vpn connect [path]` | Connect, using the given `.ovpn` or the saved config path. |
 | `aphotic vpn disconnect` | Disconnect. |

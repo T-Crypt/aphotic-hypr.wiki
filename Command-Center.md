@@ -70,9 +70,9 @@ Ollama is the default, key-free provider — its model sub-pill (which local mod
 - **Active provider / Ollama host & model** — `~/.config/aphotic/ai-config.json`. Not a secret, so it doesn't need the tighter file.
 - **CLI equivalent** — `aphotic ai status` (checks `claude`/`ollama` reachability, lists loaded Ollama models) and `aphotic ai profile <provider>[:<model>]` (switches the panel's active provider from the terminal — the same file the panel itself watches, so a running shell picks it up live with no reload). See [CLI Reference](CLI-Reference).
 
-### Related: Agent Graph
+### Related: Agentic Workflows
 
-The AI Chat tab is about *talking* to a provider. A separate tab — **Agent Graph** — covers the other side: a live, zoomable node graph of what a Claude Code, Codex, or OpenCode session is actually *doing* (every tool call, subagent spawn, and parent/child relationship, as it happens), plus replay for finished runs. It's a standalone opt-in plugin (`aphotic plugin install agent-graph`) on top of the installer's `ai` layer, unlike AI Chat which only needs a configured provider. See [Agent Graph](Agent-Graph) for the full opt-in contract and exactly what is and isn't collected, and [Plugin System](Plugin-System) for the plugin mechanism itself.
+The AI Chat tab is about *talking* to a provider. A separate tab — **Agent Graph** — covers the other side: a live, zoomable node graph of what a Claude Code, Codex, or OpenCode session is actually *doing* (every tool call, subagent spawn, and parent/child relationship, as it happens), plus replay for finished runs. It's a standalone opt-in plugin (`aphotic plugin install agent-graph`) on top of the installer's `ai` layer, unlike AI Chat which only needs a configured provider — and it's one of several AI-tracking surfaces, alongside the Agent Audit workspace tool and the Agent Notch Tile. See [Agentic Workflows](Agentic-Workflows) for the full opt-in contract and exactly what is and isn't collected, and [Plugin System](Plugin-System) for the plugin mechanism itself.
 
 ## Theme consistency
 
@@ -81,6 +81,6 @@ Every color in Command Center's tabs and chat UI reads from the live palette (`C
 ## See also
 
 - [Supported Features](Supported-Features) — where Command Center fits among everything else
-- [Agent Graph](Agent-Graph) — the agent-tracking half of the AI story, in depth
+- [Agentic Workflows](Agentic-Workflows) — the agent-tracking half of the AI story, in depth
 - [Plugin System](Plugin-System) — how Agent Graph and the harness-hook plugins actually work
 - [Keybindings](Keybindings) — the full keybind reference

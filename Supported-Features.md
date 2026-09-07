@@ -15,16 +15,30 @@ Full reference: [Keybindings](Keybindings).
 
 A single hand-vendored [Quickshell](https://quickshell.org) shell — not an installed dependency, the QML is checked into the repo — fully replaces Waybar, Mako, Swaylock, and Rofi.
 
-### Bar (four swappable styles)
+### Bar (five swappable styles)
 
 - **Full** — the original bar, dockable to any edge, pill or square background, real hover popouts on every status icon.
 - **Dock** — a floating macOS-inspired app dock with pinned + running apps and hover-scale magnification.
 - **Taskbar** — a Windows-style grouped task list with a start button.
 - **Minimal** — an Omarchy-style single-accent-color icon strip.
+- **Capsule** — a single self-sizing floating pill of modular pieces (workspaces, clock, status icons, an optional media chip) instead of an edge-spanning strip.
 
-Switch live from Settings → Bar (with real live-scaled previews), `aphotic bar style <full|dock|taskbar|minimal>`, or cycle with <kbd>Super</kbd>+<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>B</kbd>. See [Bar Styles](Bar-Styles) for the full per-style option reference.
+Switch live from Settings → Bar (with real live-scaled previews), `aphotic bar style <full|dock|taskbar|minimal|capsule>`, or cycle with <kbd>Super</kbd>+<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>B</kbd>. See [Bar Styles](Bar-Styles) for the full per-style option reference.
 
 **Bar popouts** — hover any status icon, the tray, or the active window pill for a real detail panel: volume, Wi-Fi, Bluetooth, VPN, battery/power profile, agent sessions, host info, Pomodoro, window title, keyboard layout, lock state, live resource meter.
+
+### The Notch
+
+A collapsed strip that sits against whichever edge the bar is docked to and expands on click. Two tiles ship with the base shell and every install has them:
+
+- **Processes** — a live, sortable process list (CPU, memory, or per-process GPU VRAM on NVIDIA hardware), fixed-height rows so the notch doesn't resize as processes come and go.
+- **Commands** — a command palette over your own pinned action slots (Settings → Bar → Command palette), resolved against every action the core shell and your installed plugins currently offer. Empty until you pin something; nothing shows up here that isn't explicitly added.
+
+Any plugin that declares a `[ui.notch_tile]` surface — the Agent Notch Tile and Dev Notch Tile plugins, for two — adds its own tile alongside these, with no edit needed here. A switcher strip to move between tiles only appears once there's more than one.
+
+### Workspace host
+
+A plugin-hosted, full-screen plane for workspace-shaped tools — the kind of surface a to-do tracker, a work-graph view, or a run-evidence inspector needs, distinct from a Command Center tab or a notch tile. <kbd>Super</kbd>+<kbd>Shift</kbd>+<kbd>W</kbd> opens it, but the bind only exists at all while an installed plugin actually registers one — with none installed there is nothing to open and no key is bound, so it never shows up in the keybind cheatsheet on a bare install. The **Agent Audit** plugin (see [Agentic Workflows](Agentic-Workflows)) is the first thing built on this host.
 
 ### Launcher
 
@@ -65,7 +79,9 @@ One search box (<kbd>Super</kbd>+<kbd>A</kbd> or <kbd>Super</kbd>+<kbd>Space</kb
 | Appearance | Theme grid, wallpaper picker (active theme + browse-all), slideshow |
 | Theme Creator | Build a static custom theme with a full palette editor |
 | Personalization | Accent color, cursor theme + size, icon theme, per-status-icon color overrides |
-| Bar | Style picker (live previews), position, density, per-style options |
+| Language | Keyboard layouts, input |
+| Bar | Style picker (live previews), position, density, per-style options, command palette slots |
+| Launcher | Results style |
 | Displays | Live per-monitor info (read-only — live resolution/scale editing isn't wired up yet) |
 | Clock / Date | 12/24-hour format, desktop clock, weather location + units |
 | OSD / Notifications | Show/hide, sliders, timeouts |
@@ -89,7 +105,7 @@ Both AI Chat (in the Command Center) and Intelligence share the same backend and
 - **Ollama model manager** (Settings → AI) — live/idle status, VRAM usage, one-click set-active/delete/pull.
 - **Aphotic Assistant** (opt-in, NVIDIA only) — a local chatbot with a fixed persona, installed via `install.sh --with-assistant`. Shows up as a fifth provider once installed.
 - **Agent module** (bar icon) — tracks whichever harnesses (Claude Code, Codex, OpenCode) you've installed the matching `<harness>-hooks` plugin for: left-click for a session/usage panel, right-click launches the harness in a new terminal, middle-click cycles between them. Ollama isn't a harness and doesn't appear here.
-- **Agent Graph tab** — a live, zoomable node graph of a harness session's tool calls as they happen, plus a replay transport for finished runs. Needs both the `ai` layer and the separate `agent-graph` plugin (`aphotic plugin install agent-graph`) — see [Agent Graph](Agent-Graph) and [Plugin System](Plugin-System) for how the opt-in works and exactly what's collected.
+- **Agent Graph tab, Agent Audit, and the Agent Notch Tile** — a live, zoomable node graph of a harness session's tool calls as they happen with a replay transport for finished runs (Agent Graph), a workspace-hosted run inspector over the same run history (Agent Audit), and a notch tile carrying waiting-for-input/phase/token status (Agent Notch Tile). Each needs the `ai` layer plus its own plugin install — see [Agentic Workflows](Agentic-Workflows) and [Plugin System](Plugin-System) for how the opt-ins work and exactly what's collected.
 
 ### Other bar icons
 
@@ -106,7 +122,7 @@ Both AI Chat (in the Command Center) and Intelligence share the same backend and
 
 ## Plugin System
 
-Aphotic base is the shell, rice/theming, Settings, and core Quickshell modules — everything else, including all AI capabilities, is an independently installable and removable plugin distributed from a separate [`aphotic-plugins`](https://github.com/T-Crypt/aphotic-plugins) repo. See [Plugin System](Plugin-System) for the manifest format, the full capability model (`theme-hook`, `project-hook`, `workspace-hook`, `harness-hook`, `ui-surface`), and the current plugin roster.
+Aphotic base is the shell, rice/theming, Settings, and core Quickshell modules — everything else, including all AI capabilities, is an independently installable and removable plugin distributed from a separate [`aphotic-plugins`](https://github.com/T-Crypt/aphotic-plugins) repo. See [Plugin System](Plugin-System) for the manifest format, the full capability model (`theme-hook`, `project-hook`, `workspace-hook`, `harness-hook`, `ui-surface`, `cli`, `profile`, `profile-hook`, `agent-event-hook`, `action`), and the current plugin roster.
 
 ## Theming
 
@@ -149,6 +165,8 @@ Run `aphotic --help` for the full, always-current list — commands are auto-dis
 ## Profiles & Layers
 
 See [Profiles & Layers](Profiles-and-Layers) for the full breakdown. In short: a **profile** (`minimal` or `full`) is the base package set; a **layer** (`gaming`, `dev`, `ai`, `exploit` and its sublayers) is an optional add-on merged on top. Custom apps go in `profiles/custom_apps.lst`.
+
+When two of these layers' workloads compete for the same GPU (a local model and a game, most commonly), the [Resource Engine](Resource-Engine) is what notices and asks which one yields instead of letting one crash.
 
 ## Installation Safety
 
