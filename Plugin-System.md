@@ -37,7 +37,7 @@ wire = "hooks/wire.sh"     # see the harness-hook capability below
 unwire = "hooks/unwire.sh"
 ```
 
-`ui-surface` covers four distinct surface *kinds*, one `[ui.*]` block each (a plugin can declare more than one):
+`ui-surface` covers eight distinct surface *kinds*, one `[ui.*]` block each (a plugin can declare more than one):
 
 | Block | Hosted where | Notes |
 |---|---|---|
@@ -46,6 +46,7 @@ unwire = "hooks/unwire.sh"
 | `[ui.settings_pane]` | Settings, docked into an existing category | Adds `parent` (the category id it docks into, e.g. `"ai"` or `"appearance"`) instead of claiming its own rail entry — the rail is a fixed length by design. |
 | `[ui.overlay]` | A layer-shell window core owns and budgets | Adds `anchor`, `width`, `height` — core sizes and positions a real `PanelWindow` from these once and never renegotiates it; the plugin ships a plain `Item`, never its own window. This is what a fully click-through, always-on-screen surface (a pet, an audio visualiser) needs, without letting third-party code own real window geometry. |
 | `[ui.fullscreen-overlay]` | A dedicated fullscreen, exclusive-input layer-shell window, built and torn down around a `trigger` | For a surface that needs the whole screen and real keyboard focus while it's open, not a fixed-budget always-on overlay. |
+| `[ui.background]` | The desktop background itself | Draws inside the wallpaper window core already owns, between the still wallpaper and the desktop clock. Takes no `anchor`/`width`/`height` — that window is already full-screen, so there is no geometry to budget. Use this rather than `[ui.overlay]` for anything wallpaper-shaped: an overlay sits *above* the background window and would cover the desktop clock. **Live Wallpapers** is the first plugin built on it. |
 | `[ui.workspace]` | The `SUPER+SHIFT+W` workspace plane | A full workspace-shaped tool surface — see [Supported Features](Supported-Features#workspace-host). The keybind itself only exists at runtime while at least one enabled plugin registers this surface; with none installed there's nothing to open and no key is bound. **Agent Audit** is the first plugin built on it. |
 | `[ui.pet_action]` (and `[ui.pet_action_2]`, `[ui.pet_action_3]`) | The pet plugin's own action menu | Numbered sections rather than an array — the shared TOML reader has no arrays-of-tables — capped at three entries per plugin. The first surface kind where one plugin can register more than one entry. |
 
@@ -90,6 +91,7 @@ All distributed from the separate [`aphotic-plugins`](https://github.com/T-Crypt
 | **Dev Notch Tile** | dev | `ui-surface` | Notch tile for the Dev profile: open project, lifecycle phase, resource claims, a badge when a lockfile drifts from its manifest. |
 | **direnv Notice** | dev | `project-hook` | Notifies you when a project opened from the launcher's `@` mode has an `.envrc`, so you know to review/allow it. |
 | **Gaming Profile** | gaming | `profile` | Gamemode detection, do-not-disturb while you play, and a foreground GPU VRAM claim so a local model yields the memory. |
+| **Live Wallpapers** | theming | `ui-surface` | Plays video wallpapers (`.mp4`, `.webm`, `.mov`, `.mkv`, `.m4v`) on the desktop through `[ui.background]`. The base shell already lists videos in the picker and applies them as an extracted still, which is what the palette comes from; this draws the looping video over that same still, so removing the plugin leaves your video wallpapers working as stills. Pauses on battery and whenever a window covers the workspace, both on by default. Ungated: works on every install. |
 | **OpenRGB Sync** | theming | `theme-hook`, `profile-hook`, `agent-event-hook` | Syncs RGB lighting to the active theme's accent, and reacts to the Gaming profile and live AI-agent sessions. |
 | **Deep Signal Screensaver** | theming | `ui-surface`, `cli` | An idle screensaver (`[ui.fullscreen-overlay]`, `trigger = "idle"`): the wordmark resolves out of noise like a signal surfacing from deep water, over a drift of bioluminescent particles, coloured from whatever theme is active. |
 | **Desktop Pet** | theming | `ui-surface`, `action` | A creature that lives on the desktop — drag it anywhere (`anchor = "free"`), it wanders its own patch, wears the theme, and reacts when clicked. Five sprite skins ship built in, or drop a custom sprite sheet into `~/.config/aphotic/pets/`. Its own base-layer action menu (`[ui.pet_action]`, capped at three entries) and a `switchPet` action other surfaces can invoke. Ungated: works on every install. |
@@ -98,7 +100,7 @@ All distributed from the separate [`aphotic-plugins`](https://github.com/T-Crypt
 
 Installing all three harness-hook plugins for the harnesses you actually use, plus `agent-graph`/`agent-audit`/`agent-notch-tile`, reproduces the exact live-tracking behavior that used to be bundled automatically into the `ai` layer before the plugin architecture landed (v2.0.0) — see [Agentic Workflows](Agentic-Workflows)'s "Turning it on" section for the one-time setup.
 
-Two plugins above — **Desktop Pet** and **Spectrum** — are deliberately ungated: they declare no `requires_layer` and no `requires_data`, so they're relevant to every install regardless of profile or layers, unlike everything else in this table which answers to a specific layer or category.
+Three plugins above — **Desktop Pet**, **Spectrum** and **Live Wallpapers** — are deliberately ungated: they declare no `requires_layer` and no `requires_data`, so they're relevant to every install regardless of profile or layers, unlike everything else in this table which answers to a specific layer or category. (`theming` is a category, not a layer: the four gateable layers are `ai`, `dev`, `gaming` and `security`, so a theming plugin has nothing to gate on and being installed is the opt-in.)
 
 ## CLI
 

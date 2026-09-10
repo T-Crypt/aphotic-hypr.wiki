@@ -76,7 +76,7 @@ One search box (<kbd>Super</kbd>+<kbd>A</kbd> or <kbd>Super</kbd>+<kbd>Space</kb
 
 | Category | Covers |
 |---|---|
-| Appearance | Theme grid, wallpaper picker (active theme + browse-all), slideshow |
+| Appearance | Theme grid, wallpaper picker (active theme + browse-all), picker layout, slideshow |
 | Theme Creator | Build a static custom theme with a full palette editor |
 | Personalization | Accent color, cursor theme + size, icon theme, per-status-icon color overrides |
 | Language | Keyboard layouts, input |
@@ -127,6 +127,8 @@ Aphotic base is the shell, rice/theming, Settings, and core Quickshell modules â
 ## Theming
 
 Wallpaper-driven color generation via `wallust`, applied live across Kitty, Quickshell (the entire shell), Cava, Firefox (needs the Pywalfox extension), VS Code (needs the Wal Theme extension), and GTK.
+
+<kbd>Super</kbd>+<kbd>W</kbd> opens the wallpaper picker over the desktop, in one of three layouts (coverflow, grid, dock) chosen in Settings. Video files work as wallpapers too: Aphotic derives the palette from an extracted frame and shows that still, and the optional Live Wallpapers plugin plays the video over it. See [Theming](Theming).
 
 ```bash
 aphotic theme list              # 8 built-in themes

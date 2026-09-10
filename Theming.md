@@ -97,6 +97,36 @@ Quickshell picks up the new palette live via `Colours.qml`'s file watch — no r
 
 Each theme curates its own committed wallpaper set directly in the repo (under 20MB total across all eight), enough to keep a fresh `git clone` small even on a slow connection. There is no separate opt-in wallpaper pool — each theme's wallpapers ship with it.
 
+## Picking a wallpaper
+
+<kbd>Super</kbd> + <kbd>W</kbd> opens the picker over your desktop, showing the wallpapers in the active theme. Arrow keys move, <kbd>Enter</kbd> applies, <kbd>Esc</kbd> puts back what you had. The wallpaper under the cursor previews live on the real desktop once you stop moving, rather than on every card you pass, because each apply re-runs the colour engine.
+
+Three layouts, chosen under **Settings → Appearance → Wallpaper Picker**:
+
+| Layout | Shape |
+|---|---|
+| **Coverflow** | The default. A rotating carousel of the active theme's wallpapers, wrapping endlessly in both directions. |
+| **Grid** | A screenful at a time, across *every* theme rather than just the active one. The one to use with a large collection. |
+| **Dock** | A deck along the bottom edge that magnifies under the pointer, with the full-resolution wallpaper filling the screen behind it. |
+
+Thumbnails are cached to disk at `~/.cache/aphotic/wallpaper-thumbs` the first time a wallpaper is shown, so a large collection scrolls without re-decoding full-size images. The cache is keyed on each file's path, size and modification time: edit a wallpaper in place and it re-renders, and two themes can ship a wallpaper with the same filename without colliding. Delete the directory to force a rebuild.
+
+<kbd>Super</kbd> + <kbd>Ctrl</kbd> + <kbd>W</kbd> browses every theme's wallpapers in the launcher instead, and **Settings → Appearance → Browse all wallpapers** shows the same set as a grid.
+
+## Video wallpapers
+
+Drop an `.mp4`, `.webm`, `.mov`, `.mkv` or `.m4v` into any theme directory and it shows up in the picker with a video badge, alongside the images.
+
+Neither `awww` nor `wallust` reads video, so Aphotic extracts a single frame with `ffmpeg` and treats that as the wallpaper: it is what gets displayed and what the palette is derived from. On a stock install, picking a video gives you that still.
+
+Installing the **Live Wallpapers** plugin adds the motion, playing the video over that same frame:
+
+```bash
+aphotic plugin install live-wallpaper
+```
+
+Video decode runs for as long as your desktop is visible, which is why it is a plugin rather than base behaviour. It pauses on battery and whenever a window covers the workspace (both on by default, under **Settings → Appearance → Live Wallpapers**), falling back to the still frame underneath. Remove the plugin and your video wallpapers keep working as stills rather than disappearing.
+
 ## Community themes
 
 Themes can be downloaded from a remote index the same way plugins are:

@@ -21,8 +21,8 @@ See [Supported Features](Supported-Features) for what each prefix mode does insi
 | <kbd>Super</kbd> + <kbd>C</kbd> | Launch VS Code |
 | <kbd>Super</kbd> + <kbd>F</kbd> | Launch Firefox |
 | <kbd>Super</kbd> + <kbd>S</kbd> | Screenshot — simple region select via `grim`/`slurp`/`swappy`, no extra frills |
-| <kbd>Super</kbd> + <kbd>W</kbd> | Change wallpaper (random pick within the active theme) |
-| <kbd>Super</kbd> + <kbd>Ctrl</kbd> + <kbd>W</kbd> | Open the launcher's wallpaper picker directly |
+| <kbd>Super</kbd> + <kbd>W</kbd> | Open the wallpaper picker over the desktop (wallpapers in the active theme) |
+| <kbd>Super</kbd> + <kbd>Ctrl</kbd> + <kbd>W</kbd> | Browse every theme's wallpapers in the launcher |
 | <kbd>Super</kbd> + <kbd>,</kbd> / <kbd>Super</kbd> + <kbd>.</kbd> | Cycle to the previous/next theme (`aphotic theme prev`/`next`) |
 | <kbd>Super</kbd> + <kbd>B</kbd> | Restart the Quickshell daemon (`aphotic-shell.service`) |
 | <kbd>Super</kbd> + <kbd>Shift</kbd> + <kbd>B</kbd> | Aphotic recovery surface — the one bind that still works when the shell itself won't start |
