@@ -13,18 +13,21 @@ A **profile** defines the base package set for your installation. There are two 
 - Quickshell (bar, launcher, notifications, OSD, lock, power menu, dashboard)
 - Kitty terminal
 - awww wallpaper engine
-- The binaries the always-loaded Quickshell shell itself needs (wallust, grim/slurp/swappy, brightnessctl, swaylock-effects)
+- The binaries the always-loaded Quickshell shell itself needs (wallust, grim/slurp/swappy, brightnessctl, pamixer for the volume keys, swaylock-effects, cava)
+- The shell's fonts: Material Symbols for every icon, Inter, JetBrainsMono Nerd Font
+- The default look: Papirus icons (recoloured per theme by papirus-folders), the Bibata cursor, adw-gtk3 for GTK apps
+- The network and Bluetooth tray applets the bar opens (network-manager-applet, blueman)
 
 This provides the bare essentials of a tiling desktop environment.
 
 ### Full Profile  
 - Everything in `minimal`
 - Complete Aphotic experience:
-  - Theming (Pywal, Pywalfox, Dracula GTK/icons)
+  - Firefox with Pywalfox theming, and VS Code
   - Shell tooling (ZSH, Powerlevel10k, Starship)
-  - Media (mpv, Cava, Swappy)
+  - Media (mpv, pavucontrol, playerctl, btop)
   - File management (Thunar plus archive/GVFS plugins)
-  - Bluetooth support
+  - GTK settings tools (nwg-look, lxappearance)
   - SDDM login manager
 
 ## Layers

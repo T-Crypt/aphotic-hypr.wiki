@@ -40,7 +40,7 @@ See [Supported Features](Supported-Features) for what each prefix mode does insi
 | <kbd>Super</kbd> + <kbd>Y</kbd> | AUR/official package search + install (Arch-only; no-ops if neither `yay` nor `paru` is on PATH) |
 | <kbd>Super</kbd> + <kbd>L</kbd> | Lock screen |
 | <kbd>Super</kbd> + <kbd>Backspace</kbd> | Session / power menu — lock, suspend, log out, hibernate, reboot, shut down |
-| <kbd>Super</kbd> + <kbd>M</kbd> | `wlogout` (fallback power menu) |
+| <kbd>Super</kbd> + <kbd>M</kbd> | Session menu (same as <kbd>Super</kbd> + <kbd>Backspace</kbd>) |
 | <kbd>Super</kbd> + <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>B</kbd> | Cycle bar style (Full → Dock → Taskbar → Minimal → Capsule) |
 | <kbd>Super</kbd> + <kbd>Shift</kbd> + <kbd>W</kbd> | Open the plugin workspace host — only bound while an installed plugin registers one (e.g. Agent Audit, Dev Ports); see [Supported Features](Supported-Features#workspace-host). Unlike every other bind on this page, this one is set at runtime, not in `keybinds.lua` |
 | <kbd>Super</kbd> + <kbd>K</kbd> | Toggle the keybinds cheatsheet |
