@@ -28,6 +28,7 @@ A fourth property falls out of the design instead of needing a rule someone has 
 |---|---|
 | Core substrate | Shipped |
 | Ollama claimant | Real, live-verified on NVIDIA |
+| llama-swap claimant | Real, live-verified on NVIDIA via llama-server PID adoption |
 | Gaming claimant | Real, live-verified via GameMode PID adoption |
 | AI-to-Gaming negotiation | Proven with both sides real |
 | NVIDIA capacity detection | Hardware-verified |
@@ -35,6 +36,8 @@ A fourth property falls out of the design instead of needing a rule someone has 
 | Intel capacity detection | Declares nothing on purpose. Intel's shared framebuffer has no separate VRAM budget to arbitrate |
 | Dev / Security claimants | None yet |
 | A dedicated Resource Center UI | Not built yet |
+
+**llama-swap.** Set a llama-swap host in Settings, AI and each model it runs becomes a claim. llama-swap reports model names but not memory, so Aphotic matches each model to the llama-server process serving it and claims that process's measured VRAM, once, under the `llama-swap` owner. Choosing **Suspend** unloads the model through llama-swap's own API. A llama-swap on another machine holds no VRAM here, so it claims nothing.
 
 **Honest limitation:** the engine stays dormant on any install without either a GPU-resident local model on NVIDIA or a game registered with GameMode. Most installs have never seen it negotiate anything. That's a roadmap gap, not a documentation one. See [Project Status](Project-Status).
 

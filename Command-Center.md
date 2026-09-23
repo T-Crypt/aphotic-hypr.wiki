@@ -67,7 +67,7 @@ Ollama is the default, key-free provider — its model sub-pill (which local mod
 ### Where things live
 
 - **Keys** — `~/.config/aphotic/ai-keys.json`, created `chmod 600`. Deliberately kept separate from the shell's general `shell.json`/`settings.json` state files, which have no special permissions and are read by all kinds of things (any future `jq`-dump debug command, any process with read access to your config dir); real credentials don't belong mixed in there.
-- **Active provider / Ollama host & model** — `~/.config/aphotic/ai-config.json`. Not a secret, so it doesn't need the tighter file.
+- **Active provider / Ollama host & model / llama-swap host** — `~/.config/aphotic/ai-config.json`. Not a secret, so it doesn't need the tighter file.
 - **CLI equivalent** — `aphotic ai status` (checks `claude`/`ollama` reachability, lists loaded Ollama models) and `aphotic ai profile <provider>[:<model>]` (switches the panel's active provider from the terminal — the same file the panel itself watches, so a running shell picks it up live with no reload). See [CLI Reference](CLI-Reference).
 
 ### Related: Agentic Workflows
