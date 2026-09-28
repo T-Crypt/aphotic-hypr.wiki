@@ -22,7 +22,7 @@ It assumes an Arch/AUR base throughout the installer, but that covers more than 
 
 ### Can I run this on top of an existing Hyprland setup?
 
-Yes. The installer snapshots your existing configs before touching anything (unless you pass `--no-backup`), and `./uninstall.sh` restores that snapshot if you want to back out. At the "Deploying configs" step it asks whether to actually copy `Configs/` over `~/.config/` — answer yes, or packages install but your Hyprland config stays untouched. See [Installation](Installation).
+Yes. The installer snapshots your existing configs before touching anything (unless you pass `--no-backup`), and `./uninstall.sh` restores that snapshot if you want to back out. The guided setup (`./install.sh` with no options, on a terminal) always deploys Aphotic's configs. A flag-driven run on a terminal asks at the "Deploying configs" step whether to copy `Configs/` over `~/.config/` — answer yes, or packages install but your Hyprland config stays untouched. A run with no terminal deploys them without asking. See [Installation](Installation).
 
 ### What if I only want a subset of what `full` installs?
 
@@ -32,11 +32,10 @@ Start from `minimal` and add only the layers you want, or edit `profiles/custom_
 
 ```bash
 cd Aphotic-Hypr
-git pull
 ./install.sh
 ```
 
-This re-resolves your saved profile/layers against any upstream changes and snapshots your configs first, same as a fresh install. Once installed, `aphotic update` does the same thing from anywhere. See [Installation](Installation#updating) for the config-only fast path (`--config-only`) that skips packages entirely.
+On the default `stable` channel this moves the checkout to the newest release tag, re-resolves your saved profile/layers, installs anything new and snapshots your configs first, same as a fresh install. `./install.sh --config-only` does the same release move for configs only. `aphotic update` is lighter and leaves the shell's QML on the old version; see [Installation](Installation#updating) for what each command covers.
 
 ### How do I uninstall?
 
@@ -62,7 +61,9 @@ Add your own bindings to `~/.config/hypr/custom.lua`. The installer never overwr
 
 ### What if my shell isn't started?
 
-`SUPER+T` opens a terminal even with the shell down, since it's a Hyprland bind, not something Quickshell provides. From there:
+Press `SUPER+SHIFT+B`. It is a Hyprland bind, so it works with the shell down, and it opens Aphotic's recovery surface (or a terminal menu): what failed, how often, the suspected cause, and options to disable a suspect plugin, start in safe mode, restore the last good state, or carry on.
+
+`SUPER+T` also opens a terminal with the shell down. From there:
 
 ```bash
 aphotic reload   # restarts the Quickshell daemon

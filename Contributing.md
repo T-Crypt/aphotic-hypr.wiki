@@ -17,10 +17,13 @@ For where the pieces live — `install.sh`, `profiles/`, `Configs/`, the
 Quickshell shell's internal layout — see [Architecture](Architecture) rather
 than re-deriving it from the tree; it's covered there in depth.
 
-A typical contribution is a short-lived feature branch off `main` (e.g.
-`fix/short-description`), opened as a pull request. `main` is protected —
-all changes land through review with CI (tests, shellcheck, bash-syntax,
-CodeQL) required to pass before merge. Changes touching `install.sh` or a
+A typical contribution is a short-lived branch off `dev` (e.g.
+`fix/short-description`), opened as a pull request into `dev`. `dev`
+collects the work for the next release; a release is one `dev` → `main`
+pull request, then a tag on `main`. Both branches are protected — all
+changes land through review with CI (tests, shellcheck, bash-syntax,
+CodeQL) required to pass before merge. `./install.sh --channel edge`
+installs follow `dev`; the default stable channel installs the newest tag. Changes touching `install.sh` or a
 systemd unit also need a real run on the project's dev VM before merging,
 on top of CI.
 
@@ -38,8 +41,8 @@ scope boundaries — live in one place only:
 [`CONTRIBUTING.md`](https://github.com/T-Crypt/Aphotic-Hypr/blob/main/CONTRIBUTING.md)
 in the repo. Read it before opening a PR. In short, it covers:
 
-- **Branch model** — feature branches off `main`, PR-gated, CI-enforced; no
-  separate staging branch.
+- **Branch model** — short-lived branches off `dev`, PR-gated and
+  CI-enforced; `dev` → `main` for a release.
 - **Module conventions (QML)** — singleton/component split, `qmldir` wiring,
   the IPC-toggle pattern for overlays, and the `Tokens`/`Config`/`Settings`
   layering (don't invent a parallel config or token system).

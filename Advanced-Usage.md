@@ -4,16 +4,17 @@ Real workflows and customization points for people who already have Aphotic inst
 
 ## Custom Hyprland Config
 
-`~/.config/hypr/custom.lua` is the one file `install.sh` never touches once it exists — a re-run or `aphotic update` won't clobber it. Put your own binds, window rules, or workspace config there:
+`~/.config/hypr/custom.lua` is the file for your own Hyprland tweaks. `install.sh` backs it up and puts it back on every run, and `aphotic update` never overwrites it. It's loaded last (`require("custom")` at the end of `hyprland.lua`), so it can override earlier settings.
+
+Aphotic's Hyprland config is Lua, not the old `hyprland.conf` syntax, so write binds the way `keybinds.lua` does. `mainMod` is local to `keybinds.lua`, so spell the modifier out:
 
 ```lua
 -- ~/.config/hypr/custom.lua
-bind = $mod, F12, exec, kitty
-bind = , XF86AudioRaiseVolume, exec, pactl set-sink-volume @DEFAULT_SINK@ +5%
-bind = , XF86AudioLowerVolume, exec, pactl set-sink-volume @DEFAULT_SINK@ -5%
+hl.bind("SUPER + F12", hl.dsp.exec_cmd("kitty"), { description = "Another terminal" })
+hl.bind("SUPER + SHIFT + T", hl.dsp.exec_cmd("kitty -e btop"), { description = "System monitor" })
 ```
 
-This is the same protected-file idea as ML4W's `custom.conf` — see the README's [Architecture](https://github.com/T-Crypt/Aphotic-Hypr/blob/main/README.md#architecture) section.
+Anything valid in `hyprland.lua` or `keybinds.lua` is valid here. Run `aphotic reload --full` afterwards so Hyprland re-reads its config.
 
 ## Profile + Layer Combinations
 
@@ -44,9 +45,16 @@ Layers dedupe against the base and each other, so stacking several is always saf
 aphotic theme set gruvbox
 aphotic wallpaper --random
 
-# Fire a notification from a script
-aphotic shell "notify-send 'Build finished' 'All tests passed'"
+# Drive the running shell over IPC (same as `qs -c aphotic ipc call ...`)
+aphotic shell dashboard toggle
+aphotic shell notifs clear
+aphotic shell lock engage
+
+# One-screen state, machine-readable
+aphotic status --json
 ```
+
+Notifications from scripts need nothing Aphotic-specific: plain `notify-send` lands in the shell's notification popups.
 
 Full flag reference for every subcommand: [CLI Reference](CLI-Reference).
 

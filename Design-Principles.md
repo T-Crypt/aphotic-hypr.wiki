@@ -41,8 +41,7 @@ Aphotic is built on a set of core design principles that guide its development a
 
 **Implementation**: 
 - Comprehensive dry-run mode that shows all planned actions
-- Clear output format showing what packages will be installed
-- Visual indication of changes to configuration files
+- Clear output format showing what packages will be installed, and what the install would do to your login screen and config files
 
 ### Reversible
 
@@ -53,7 +52,8 @@ Aphotic is built on a set of core design principles that guide its development a
 **Implementation**: 
 - Uninstall script that restores the most recent backup
 - Clean removal of installed packages (with confirmation)
-- No leftover configuration files or settings
+- Puts sddm back as the login screen when it's installed, and offers to remove the greeter's system files
+- System-level changes you opted into stay until you undo them by hand: the BlackArch repo, and the `multilib` repo the gaming layer enables
 
 ## Technical Design Principles
 
@@ -76,7 +76,7 @@ Aphotic is built on a set of core design principles that guide its development a
 
 **Implementation**: 
 - GPU utilization and temperature polling only run while a Performance surface that shows them is open, gated by a reference count — the base CPU/memory/disk polling stays cheap on its own slower interval.
-- Every breathing glow runs off one shared, low-frequency clock (a single ~13 Hz `pulse` value) instead of each glow owning its own infinite per-frame animation, capping repaints well below the display refresh rate.
+- Every breathing glow runs off one shared, low-frequency clock (a single 8 Hz `pulse` value, easing over a 2.6-second period) instead of each glow owning its own infinite per-frame animation, capping repaints well below the display refresh rate.
 - Heavy surfaces are built lazily — e.g. the Agent Graph tab's dashboard surface is only constructed once its tab is actually picked, not at shell startup.
 - The shell daemon reaps its `Process` children on restart rather than orphaning them to re-parent to init.
 

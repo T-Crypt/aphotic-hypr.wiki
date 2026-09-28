@@ -4,6 +4,8 @@
 
 This page covers each tab in depth. For the one-paragraph version, see [Supported Features](Supported-Features).
 
+The tabs, in order: **Dashboard**, **Flow**, **Performance**, **Workspaces**, **Wallpapers**, **AI Chat**, then any tabs installed plugins add (Agent Graph, for one). With the Signal line skin the tab row sits on its own glass capsule.
+
 ## Opening it
 
 - <kbd>Super</kbd>+<kbd>D</kbd>
@@ -21,6 +23,10 @@ The landing tab, and the only one always covered by the Full/Taskbar-style bar c
 - **Pomodoro card** — mirrors the bar's Pomodoro icon: 25/5 focus/break cycle, start/pause from the card, auto-engages Do Not Disturb during a focus block.
 - **Quick toggles** — Wi-Fi, Bluetooth, Do Not Disturb, one click each.
 - **Weather card** — current temperature/condition plus a short forecast via Open-Meteo. Leave the location blank in Settings → Clock/Date for IP-based auto-detection, or set an explicit city and Celsius/Fahrenheit. The resolved location and last-good forecast are cached to disk, so a fresh shell start shows the last known weather immediately rather than a blank card while the network round-trip completes.
+
+## Flow tab
+
+The live map of which workloads hold which resources, added in 2.0.5: reservoirs (GPU VRAM, CPU, memory), the workloads claiming them, a claim lens for any node, the passports and action receipts behind it, and a negotiation bar when two workloads contend. It only listens while visible. See [Resource Engine → Flow](Resource-Engine#flow) for the full breakdown.
 
 ## Performance tab
 
@@ -50,7 +56,7 @@ Talks to the same backend Intelligence (`Super+Shift+A`) uses — `AiProviders`,
 
 ### Providers
 
-Four providers behind one interface, a fifth if the optional Assistant is installed:
+Four built-in providers behind one interface, a fifth if the optional Assistant is installed, plus any provider a `chat-provider` plugin adds (listed first). Ollama and the Assistant are locally hosted, so they only appear when the `ai` layer is installed:
 
 | Provider | Transport | Needs |
 |---|---|---|
@@ -58,16 +64,16 @@ Four providers behind one interface, a fifth if the optional Assistant is instal
 | Ollama | Direct HTTP to a configurable local/LAN host (`/v1/chat/completions`, OpenAI-compatible) | Nothing — just a reachable host |
 | Gemini | Direct HTTP | Its own API key |
 | ChatGPT | Direct HTTP | Its own API key |
-| Aphotic Assistant *(opt-in)* | Local, fixed persona | NVIDIA GPU, `install.sh --with-assistant` |
+| Aphotic Assistant *(opt-in)* | The same Ollama call with a pinned model and a fixed system prompt | NVIDIA GPU, `install.sh --with-assistant` |
 
 Claude is the only CLI-subprocess-based provider; Ollama/Gemini/ChatGPT are all direct HTTP clients behind the same uniform interface (`sendMessage`, `available`, `requiresApiKey`, ...). A provider with no key or unreachable host configured shows a clear inline message telling you what to set, rather than failing silently or just not appearing.
 
-Ollama is the default, key-free provider — its model sub-pill (which local model to talk to) is populated live from the host's `/api/tags` endpoint, the same one `aphotic ai status` checks.
+Ollama is the default provider (`activeProvider` starts as `ollama`); it's key-free — its model sub-pill (which local model to talk to) is populated live from the host's `/api/tags` endpoint, the same one `aphotic ai status` checks.
 
 ### Where things live
 
 - **Keys** — `~/.config/aphotic/ai-keys.json`, created `chmod 600`. Deliberately kept separate from the shell's general `shell.json`/`settings.json` state files, which have no special permissions and are read by all kinds of things (any future `jq`-dump debug command, any process with read access to your config dir); real credentials don't belong mixed in there.
-- **Active provider / Ollama host & model / llama-swap host** — `~/.config/aphotic/ai-config.json`. Not a secret, so it doesn't need the tighter file.
+- **Active provider / Ollama host & model / llama-swap and LM Studio hosts / inference mode** — `~/.config/aphotic/ai-config.json`. Not a secret, so it doesn't need the tighter file.
 - **CLI equivalent** — `aphotic ai status` (checks `claude`/`ollama` reachability, lists loaded Ollama models) and `aphotic ai profile <provider>[:<model>]` (switches the panel's active provider from the terminal — the same file the panel itself watches, so a running shell picks it up live with no reload). See [CLI Reference](CLI-Reference).
 
 ### Related: Agentic Workflows

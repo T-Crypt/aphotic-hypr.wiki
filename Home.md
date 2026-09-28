@@ -8,7 +8,7 @@ Welcome to the documentation for **Aphotic** — a Hyprland setup built for four
 
 Aphotic is a declarative Hyprland dotfiles collection. Instead of one fixed setup, you pick a **base profile** (`minimal` or `full`) and layer on any combination of **layers** (`gaming`, `dev`, `ai`, `exploit` and its sublayers) — all resolved from plain TOML data, not hardcoded install-script logic.
 
-The visible layer is a single hand-vendored [Quickshell](https://quickshell.org) shell that fully replaces Waybar, Mako, Swaylock, and Rofi: one bar (in five swappable styles), a status notch, one launcher, real notifications, a Command Center dashboard, a full-screen Settings control center, and an always-ready AI chat popout — all reskinned live from whatever wallpaper is active, no rebuild or relogin required.
+The visible layer is a single hand-vendored [Quickshell](https://quickshell.org) shell that replaces Waybar, Mako, and Rofi and brings its own lock screen: one bar (in five swappable styles), a status notch, one launcher, real notifications, a Command Center dashboard with the Flow resource map, a full-screen Settings control center, and an always-ready AI chat popout — all reskinned live from whatever wallpaper is active, no rebuild or relogin required. The Signal line skin (Settings → Bar) restyles every one of those surfaces, and the Aphotic greeter is the login screen.
 
 ## Quick Links
 
@@ -22,7 +22,7 @@ The visible layer is a single hand-vendored [Quickshell](https://quickshell.org)
 **Using Aphotic**
 - [Supported Features](Supported-Features) — the full feature list
 - [Command Center](Command-Center) — the `Super+D` dashboard overlay, tab by tab
-- [Bar Styles](Bar-Styles) — the five swappable bar styles, per-style options
+- [Bar Styles](Bar-Styles) — the five swappable bar styles, the Full style's skins including Signal line, per-style options
 - [Agentic Workflows](Agentic-Workflows) — every surface where AI activity shows up, how the opt-ins work, what's collected
 - [Resource Engine](Resource-Engine) — how Aphotic arbitrates a GPU (or other finite resource) between two competing workloads instead of letting one crash
 - [Plugin System](Plugin-System) — the manifest format, capability model, and full plugin roster
@@ -51,9 +51,9 @@ The visible layer is a single hand-vendored [Quickshell](https://quickshell.org)
 
 See [Why Aphotic](Why) for the problem that put these four on one desktop in the first place.
 
-- **Developer** — the `dev` layer (Neovim, tmux, fzf, ripgrep, fd, lazygit), the launcher's `@` project-switcher mode, VS Code with live wallust theming.
+- **Developer** — the `dev` layer (Neovim, tmux, fzf, ripgrep, fd, lazygit, GitHub CLI), the launcher's `@` project-switcher mode, and VS Code with live wallust theming (in the `full` profile).
 - **Gaming** — the `gaming` layer (GameMode, MangoHud, Steam).
-- **AI-assisted workflow** — the `ai` layer (Ollama, [llmfit](https://github.com/AlexsJones/llmfit) hardware-aware model recommendations), the Command Center's AI Chat tab and the standalone Intelligence quick-chat popout, both talking to Claude/Ollama/Gemini/ChatGPT behind one interface, plus an optional local Aphotic Assistant on NVIDIA hardware.
+- **AI-assisted workflow** — the `ai` layer (Ollama, [llmfit](https://github.com/AlexsJones/llmfit) hardware-aware model recommendations, Claude Code), inference mode that steps the desktop aside while a local model runs, the Command Center's AI Chat tab and the standalone Intelligence quick-chat popout, both talking to Claude/Ollama/Gemini/ChatGPT behind one interface, plus an optional local Aphotic Assistant on NVIDIA hardware.
 - **Security research** — the `exploit` layer and its focused sublayers (recon, web, network, passwords, wordlists, reversing, forensics, reporting), gated behind an explicit authorized-use disclaimer. See [Security](Security).
 
 ## Core design ideas
@@ -72,4 +72,4 @@ chmod +x install.sh
 ./install.sh
 ```
 
-Running with no flags installs the daily-driver setup with zero prompts. Want the interactive wizard (profile, layers, theme) instead? Add `--opt-in`. See [Getting Started](Getting-Started) for what happens next, or [Installation](Installation) for the full flag reference.
+On a terminal, running with no flags starts the guided setup: four short steps and one summary to accept before anything changes. It installs the newest release. See [Getting Started](Getting-Started) for what happens next, or [Installation](Installation) for the full flag reference.

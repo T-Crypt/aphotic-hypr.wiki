@@ -5,9 +5,9 @@ This guide gets you from a fresh clone to a working, themed Hyprland desktop, th
 ## Prerequisites
 
 1. **Arch Linux or a derivative** — Aphotic assumes Arch/AUR throughout the installer; no other distro is supported.
-2. **Hyprland installed** — the window manager must already be working.
-3. **Internet connection** — for package installation.
-4. **An AUR helper** — `yay` or `paru`.
+2. **`sudo` access and an internet connection** — for package installation.
+
+You don't need Hyprland or an AUR helper first: the installer installs Hyprland, and builds `yay` if neither `yay` nor `paru` is present.
 
 ## Installation
 
@@ -24,7 +24,9 @@ chmod +x install.sh
 ./install.sh
 ```
 
-Running with no flags installs the daily-driver setup (`full` profile, no optional layers) with zero prompts — it writes that choice to `aphotic.toml` and you're done. Want the interactive wizard instead (base profile, optional layers, a theme, the optional Aphotic Assistant)?
+On a terminal with no options, this starts the guided setup: four short steps (how much software, optional tool sets, the theme, optional add-ons), then one summary to accept before anything changes. It installs the newest release, not whatever branch you cloned. Without a terminal (CI, a piped install) it installs the daily-driver setup (`full` profile, no optional layers) with zero prompts. Either way the choice is written to `aphotic.toml`.
+
+Just the layer picker, without the rest of the guided setup:
 
 ```bash
 ./install.sh --opt-in
@@ -49,16 +51,16 @@ Aphotic writes your resolved choices to `aphotic.toml` at the repo root. Every f
 
 | Profile | What you get |
 |---|---|
-| `minimal` | Hyprland, Quickshell, Kitty, awww, plus what the always-loaded Quickshell shell itself needs (wallust, grim/slurp/swappy, brightnessctl, swaylock-effects) — a bare tiling desktop. |
-| `full` | Everything in `minimal`, plus the complete Aphotic experience: theming, shell tooling (ZSH, Powerlevel10k, Starship), media, file management, Bluetooth, SDDM, and more. |
+| `minimal` | Hyprland, Quickshell, Kitty, awww, wallust, the Aphotic greeter (greetd), plus every program the always-loaded shell runs (grim/slurp/swappy, brightnessctl, pamixer, NetworkManager, Blueman, fonts and icon themes) — the whole desktop with no extra apps. |
+| `full` | Everything in `minimal`, plus apps and tooling: Firefox, Thunar, VS Code, mpv, btop, ZSH with Oh My Zsh and Powerlevel10k, Starship, Bluetooth tools, Pywalfox, and sddm as the fallback login screen. |
 
 ### Layers
 
 | Layer | Adds |
 |---|---|
-| `gaming` | GameMode, MangoHud, Steam |
-| `dev` | Neovim, tmux, fzf, ripgrep, fd, lazygit |
-| `ai` | Ollama + llmfit hardware-aware model recommendations |
+| `gaming` | GameMode, MangoHud, Steam (enables the `multilib` repo) |
+| `dev` | Neovim, tmux, fzf, ripgrep, fd, lazygit, GitHub CLI |
+| `ai` | Ollama (with the GPU runner for your card), llmfit hardware-aware model recommendations, Claude Code |
 | `exploit` | Offensive-security/CTF tooling, split into sublayers — see [Security](Security) |
 
 Layers are additive and dedupe against the base and each other — combine whatever fits.
@@ -71,13 +73,13 @@ Add your own applications to `profiles/custom_apps.lst`. They're folded into the
 
 ### The Quickshell Shell
 
-Aphotic replaces Waybar, Mako, Swaylock, and Rofi with one hand-vendored Quickshell shell:
+Aphotic replaces Waybar, Mako, and Rofi with one hand-vendored Quickshell shell, which also brings its own lock screen:
 
-- **Bar** — five swappable styles: **Full** (dockable, pill/square background), **Dock** (floating macOS-style app dock), **Taskbar** (Windows-style grouped task list), **Minimal** (thin single-accent icon strip), **Capsule** (a single floating modular pill). Switch live via Settings → Bar, `aphotic bar style <name>`, or cycle with <kbd>Super</kbd>+<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>B</kbd>.
-- **Launcher** (<kbd>Super</kbd>+<kbd>A</kbd>) — one search box, mode switched by a prefix: nothing for apps, `>` clipboard history, `:` emoji, `/` window switching, `~` wallpaper, `@` jump to a project.
-- **Notifications** — real popup toasts, top-right, cleared with <kbd>Super</kbd>+<kbd>Shift</kbd>+<kbd>N</kbd>.
+- **Bar** — five swappable styles: **Capsule** (a single floating modular pill, the default on a fresh install), **Full** (dockable, with a Pill, Square or Signal line skin), **Dock** (floating macOS-style app dock), **Taskbar** (Windows-style grouped task list), **Minimal** (thin single-accent icon strip). Switch live via Settings → Bar, `aphotic bar style <name>`, or cycle with <kbd>Super</kbd>+<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>B</kbd>.
+- **Launcher** (<kbd>Super</kbd>+<kbd>A</kbd>) — one search box, mode switched by a prefix: nothing for apps, `>` clipboard history, `:` emoji, `/` window switching, `~` themes and wallpapers, `@` jump to a project, `?` settings, `!` keybinds, `=` calculator.
+- **Notifications** — real popup toasts, top-right; <kbd>Super</kbd>+<kbd>N</kbd> opens the notification center, <kbd>Super</kbd>+<kbd>Shift</kbd>+<kbd>N</kbd> clears them.
 - **Lock screen** — a real `ext-session-lock-v1` surface with real PAM auth, <kbd>Super</kbd>+<kbd>L</kbd>.
-- **Command Center** (<kbd>Super</kbd>+<kbd>D</kbd>) — clock/calendar/media, Pomodoro, weather, Wi-Fi/Bluetooth/DND toggles, live performance cards, an AI Chat tab.
+- **Command Center** (<kbd>Super</kbd>+<kbd>D</kbd>) — clock/calendar/media, Pomodoro, weather, Wi-Fi/Bluetooth/DND toggles, Flow (which workloads hold which resources), live performance cards, an AI Chat tab.
 - **Settings** (<kbd>Super</kbd>+<kbd>I</kbd>) — a full-screen control center covering appearance, personalization, bar style, displays, AI, power, plugins, and more.
 - **Intelligence** (<kbd>Super</kbd>+<kbd>Shift</kbd>+<kbd>A</kbd>) — a fast, always-ready AI quick-chat popout with its own persisted session history.
 
@@ -124,11 +126,10 @@ Snake's board sizes to your actual terminal window and speeds up as your score c
 
 ```bash
 cd Aphotic-Hypr
-git pull
 ./install.sh
 ```
 
-Or just `aphotic update` from anywhere once installed — it does the pull and re-deploy for you. Either way, your current configs are snapshotted first.
+Re-running the installer moves to the newest release, installs any new packages and redeploys your configs, after snapshotting the current ones. `aphotic update` is lighter and doesn't refresh everything; see [Installation → Updating](Installation#updating) for what each command covers.
 
 > [!WARNING]
 > **Upgrading from 1.x to 2.0.0?** Agent tracking and Agent Graph are no longer automatic — they are separate, opt-in plugins. After updating, run:
@@ -159,7 +160,7 @@ Restores your most recent backup. Add `--purge-packages` to also remove what you
 If something doesn't work:
 
 1. Check [Troubleshooting](Troubleshooting) for common issues.
-2. Review `install.log` at the repo root.
+2. Review `install.log` in the directory you ran `install.sh` from (normally the repo root).
 3. Run `./install.sh --dry-run` to see the plan without changing anything.
 4. Run `aphotic doctor` for a live dependency/config-drift check.
 5. Open an issue on [GitHub](https://github.com/T-Crypt/Aphotic-Hypr/issues).

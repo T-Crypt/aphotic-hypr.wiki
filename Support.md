@@ -8,7 +8,7 @@ Check [Troubleshooting](Troubleshooting) and the [FAQ](FAQ) first — most commo
 
 ## Getting help
 
-Open an [Issue](https://github.com/T-Crypt/Aphotic-Hypr/issues) on the repository. Aphotic is beta software, so bug reports and feedback are genuinely how it improves. Per the README's own beta disclaimer, please include:
+Open an [Issue](https://github.com/T-Crypt/Aphotic-Hypr/issues) on the repository. Aphotic is beta software, so bug reports and feedback are genuinely how it improves. Please include:
 
 - Your theme
 - Your profile and layers combination

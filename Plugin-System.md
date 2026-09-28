@@ -56,7 +56,7 @@ unwire = "hooks/unwire.sh"
 
 ## Capabilities
 
-A plugin declares one or more capability tags in `[plugin].capabilities`. Each unlocks a different mechanism:
+A plugin declares one or more capability tags in `[plugin].capabilities`. Each unlocks a different mechanism. Aphotic 2.0.7 hosts `ui-surface`, `theme-hook`, `project-hook`, `workspace-hook`, `harness-hook`, `profile`, `cli`, `chat-provider` and `action`, and the surface kinds `dashboard`, `notch`, `settings`, `workspace`, `overlay`, `fullscreen-overlay`, `background` and `pet_action`. A plugin declaring something this build doesn't host is checked at install: if nothing it declares is hosted, `aphotic plugin install` refuses it ("needs a newer Aphotic"); if only part is, it installs with a warning that the rest stays dark until you update, and `aphotic plugin list` keeps flagging it as partially hosted.
 
 | Capability | What it does | Example |
 |---|---|---|
@@ -67,9 +67,22 @@ A plugin declares one or more capability tags in `[plugin].capabilities`. Each u
 | `ui-surface` | Contributes a real UI surface — dashboard tab, notch tile, Settings section, or a core-owned overlay window (see the table above) — loaded dynamically at runtime (`Loader.source`, not a compiled-in import) and gone the instant the plugin is disabled or removed — no shell rebuild, no leftover UI. | **Agent Graph**, **Desktop Pet**, **Spectrum** |
 | `cli` | Contributes a real `aphotic` subcommand, or a subcommand of an existing one, resolved by declaration (`[cli]`'s `command`/`subcommand`/`script`) — no core file ever names the plugin providing it. Core's own commands are tried first, so a plugin can't shadow a built-in. | **Hardware Advisor** (`aphotic ai fit`) |
 | `profile` | Registers a headless, install-profile-shaped component (`[profile]`) that participates in the Resource Engine's negotiation (claims, yields, phase changes) the same way core's own profile detectors do — for domain behavior that has no UI surface of its own, just system coordination. | **Gaming Profile** |
-| `profile-hook` | Fires on a registered profile's phase changes (activate/deactivate), for a plugin that needs to react to another plugin's `profile` rather than owning one itself. | **OpenRGB Sync** |
-| `agent-event-hook` | Fires on live AI-agent session events (the same `agent-events.jsonl` stream Agent Graph reads), for a plugin that wants to react to agent activity without needing the full graph UI. | **OpenRGB Sync** |
-| `action` | Contributes a named, invokable action (`[action]` through `[action_5]`, up to five per plugin) rather than a place to draw — it turns up wherever the shell offers actions (the notch's Commands tile, `aphotic action <id>`) instead of being registered once per surface that wants it. Namespaced by install name (`pet.switchPet`), so no core file or other plugin ever names it directly. | **Desktop Pet** (Switch pet) |
+| `chat-provider` | Contributes a pill to the AI chat provider list (`[chat_provider]`: `id`, `label`, `backend`, `state`, optional `requires_layer`/`requires_data`). Core keeps the transport — `backend` must name one core already speaks, currently only `ollama` — and the plugin supplies which model and which system prompt, in a JSON file it writes under `~/.config/aphotic/plugins/<plugin>/` (`{"model": ..., "systemPrompt": ...}`) that the shell watches live. Plugin providers are listed before the core ones. | — |
+| `action` | Contributes a named, invokable action (`[action]` through `[action_5]`, up to five per plugin) rather than a place to draw — it turns up wherever the shell offers actions (the notch's Commands tile, and `qs -c aphotic ipc call aphotic action <id>` for keybinds and scripts) instead of being registered once per surface that wants it. Namespaced by install name (`pet.switchPet`), so no core file or other plugin ever names it directly. | **Desktop Pet** (Switch pet) |
+| `profile-hook` | *Not hosted in 2.0.7.* Meant to fire on a registered profile's phase changes (activate/deactivate). A plugin can declare it, but nothing runs it on this build. | **OpenRGB Sync** declares it |
+| `agent-event-hook` | *Not hosted in 2.0.7.* Meant to fire on live AI-agent session events (the `agent-events.jsonl` stream). A plugin can declare it, but nothing runs it on this build. | **OpenRGB Sync** declares it |
+
+### The shell runtime API (`[api]`)
+
+Surfaces and hooks say where a plugin mounts; `[api]` says what it may ask the running shell for once it's there:
+
+```toml
+[api]
+version = 1
+uses = ["context.observe", "resource.observe"]
+```
+
+The shell hands each plugin a handle carrying only the calls `uses` names, checked again at call time, so disabling or removing the plugin revokes it. This build speaks API version 1, with `context.observe`, `context.request`, `resource.observe`, `surface.declare` and `notifications.publish`; `context.request` is rate-limited per plugin. A plugin written against a newer API version is refused at install. `aphotic plugin api [--json]` prints what the running build speaks.
 
 `[owns]` is informational, not an auto-revert list: `config_keys`/`external_config` show up in `aphotic plugin list --json` and Settings → Plugins so a plugin's footprint stays auditable, but removing a plugin doesn't reset those keys to their built-in defaults — a stale `agentGraphQuality` value, for instance, causes no dead UI or drift on its own, and a reinstall just picks the same value back up. Files and UI surfaces *do* get removed symmetrically on `aphotic plugin remove` — that part is a hard guarantee, not just a convention.
 
@@ -77,7 +90,7 @@ A plugin declares one or more capability tags in `[plugin].capabilities`. Each u
 
 All distributed from the separate [`aphotic-plugins`](https://github.com/T-Crypt/aphotic-plugins) repo — `aphotic plugin install <name>` clones it locally the first time, then just copies the one plugin out of it.
 
-15 plugins as of this writing, `aphotic plugin list --remote` is always the current count:
+18 plugins as of this writing, `aphotic plugin list --remote` is always the current count:
 
 | Plugin | Category | Capabilities | What it does |
 |---|---|---|---|
@@ -87,31 +100,34 @@ All distributed from the separate [`aphotic-plugins`](https://github.com/T-Crypt
 | **claude-hooks** | ai | `harness-hook` | Wires Claude Code's own hook payload straight into `~/.claude/settings.json` — no translator needed, its payload already matches the shared `agent_hook.py` sink's expected shape — and claims the `statusLine` slot to read quota windows. |
 | **codex-hooks** | ai | `harness-hook` | Wires a translator (Codex's tool-name aliases and event-field names differ slightly from Claude's) into `~/.codex/hooks.json`. |
 | **opencode-hooks** | ai | `harness-hook` | Symlinks a translator into OpenCode's plugin auto-discovery directory (`~/.config/opencode/plugins/`) — no config-file edit needed, OpenCode loads any `.js`/`.ts` file dropped there. |
+| **llama-swap** | ai | `ui-surface` | Notch tile for a llama-swap host: reachability, loaded models, measured GPU memory, live generation stats, inference mode, and per-model unload. Needs the `ai` layer. |
 | **Hardware Advisor** (`llm-fit`) | ai | `ui-surface`, `cli` | Hardware-aware local model recommendations from `llmfit`, docked into the AI Settings pane, plus `aphotic ai fit` for the same from the CLI. |
 | **Dev Notch Tile** | dev | `ui-surface` | Notch tile for the Dev profile: open project, lifecycle phase, resource claims, a badge when a lockfile drifts from its manifest. |
+| **Dev Ports** | dev | `ui-surface` | A workspace tool (`[ui.workspace]`, `SUPER+SHIFT+W`) that lists local HTTP dev servers by scanning listening loopback ports, with online/cached status and one click to open. Needs the `dev` layer. |
 | **direnv Notice** | dev | `project-hook` | Notifies you when a project opened from the launcher's `@` mode has an `.envrc`, so you know to review/allow it. |
 | **Gaming Profile** | gaming | `profile` | Gamemode detection, do-not-disturb while you play, and a foreground GPU VRAM claim so a local model yields the memory. |
 | **Live Wallpapers** | theming | `ui-surface` | Plays video wallpapers (`.mp4`, `.webm`, `.mov`, `.mkv`, `.m4v`) on the desktop through `[ui.background]`. The base shell already lists videos in the picker and applies them as an extracted still, which is what the palette comes from; this draws the looping video over that same still, so removing the plugin leaves your video wallpapers working as stills. Pauses on battery and whenever a window covers the workspace, both on by default. Ungated: works on every install. |
-| **OpenRGB Sync** | theming | `theme-hook`, `profile-hook`, `agent-event-hook` | Syncs RGB lighting to the active theme's accent, and reacts to the Gaming profile and live AI-agent sessions. |
-| **Deep Signal Screensaver** | theming | `ui-surface`, `cli` | An idle screensaver (`[ui.fullscreen-overlay]`, `trigger = "idle"`): the wordmark resolves out of noise like a signal surfacing from deep water, over a drift of bioluminescent particles, coloured from whatever theme is active. |
-| **Desktop Pet** | theming | `ui-surface`, `action` | A creature that lives on the desktop — drag it anywhere (`anchor = "free"`), it wanders its own patch, wears the theme, and reacts when clicked. Five sprite skins ship built in, or drop a custom sprite sheet into `~/.config/aphotic/pets/`. Its own base-layer action menu (`[ui.pet_action]`, capped at three entries) and a `switchPet` action other surfaces can invoke. Ungated: works on every install. |
+| **OpenRGB Sync** | theming | `theme-hook`, `profile-hook`, `agent-event-hook` | Syncs RGB lighting to the active theme's accent over OpenRGB's SDK. It also declares reactions to the Gaming profile and live AI-agent sessions, but 2.0.7 doesn't host those two capabilities, so it installs as partially hosted and only the theme sync runs. |
+| **Deep Signal Screensaver** | theming | `ui-surface`, `cli` | An idle screensaver (`[ui.fullscreen-overlay]`, `trigger = "idle"`): the wordmark resolves out of noise like a signal surfacing from deep water, over a drift of bioluminescent particles, coloured from whatever theme is active. Adds `aphotic screensaver` to set the text or import an image as ASCII. |
+| **Desktop Pet** | theming | `ui-surface`, `action` | A creature that lives on the desktop — drag it anywhere (`anchor = "free"`), it wanders its own patch, wears the theme, and reacts when clicked. Three drawn pets ship with it — Lumen, Cipher and Kozumi, each repainted to the live palette — picked in Settings → Appearance → Desktop Pet, or drop your own sprite sheet into `~/.config/aphotic/pets/<name>/`. Its own action menu (`[ui.pet_action]`, `[ui.pet_action_2]`) and a `switchPet` action other surfaces can invoke. Ungated: works on every install. |
 | **Spectrum** | core | `ui-surface` | An audio spectrum along the bottom of the screen, painted in the live theme accent, asleep whenever nothing is playing — another `[ui.overlay]` surface, with its own intensity/smoothing sliders docked into Appearance. Ungated: works on every install. |
 | **Workspace Session Log** | productivity | `workspace-hook` | Keeps a local, timestamped log of when each Workspace Profile launches. |
 
 Installing all three harness-hook plugins for the harnesses you actually use, plus `agent-graph`/`agent-audit`/`agent-notch-tile`, reproduces the exact live-tracking behavior that used to be bundled automatically into the `ai` layer before the plugin architecture landed (v2.0.0) — see [Agentic Workflows](Agentic-Workflows)'s "Turning it on" section for the one-time setup.
 
-Three plugins above — **Desktop Pet**, **Spectrum** and **Live Wallpapers** — are deliberately ungated: they declare no `requires_layer` and no `requires_data`, so they're relevant to every install regardless of profile or layers, unlike everything else in this table which answers to a specific layer or category. (`theming` is a category, not a layer: the four gateable layers are `ai`, `dev`, `gaming` and `security`, so a theming plugin has nothing to gate on and being installed is the opt-in.)
+Four UI plugins above — **Desktop Pet**, **Spectrum**, **Live Wallpapers** and **Deep Signal Screensaver** — are deliberately ungated: their surfaces declare no `requires_layer` and no `requires_data`, so they're relevant to every install regardless of profile or layers. (`theming` is a category, not a layer: the four gateable layers are `ai`, `dev`, `gaming` and `security`, where `security` means any `exploit`/`exploit-*` layer, so a theming plugin has nothing to gate on and being installed is the opt-in.)
 
 ## CLI
 
 ```bash
-aphotic plugin list [--remote] [--json] [--category <name>]   # installed, or browse the remote index
+aphotic plugin list [--remote] [--refresh] [--json] [--category <name>]   # installed, or browse the (cached) remote index
 aphotic plugin install <name> [--link]                        # clone (or symlink, for local dev) a plugin
 aphotic plugin update <name>                                  # refresh a plugin's files from the repo
 aphotic plugin enable|disable <name>
 aphotic plugin remove <name>
 aphotic plugin trust-security-index / untrust-security-index  # opt into (or back out of) the security-category index
 aphotic plugin validate <dir>                                  # check a plugin folder before installing it
+aphotic plugin api [--json]                                    # the runtime API version and calls this build offers
 ```
 
 `aphotic plugin list` flags installed files that have drifted from the registry — if the on-disk version of a plugin doesn't match what `plugins.json` records, it shows a drift indicator so you know an update is available.

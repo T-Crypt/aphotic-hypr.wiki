@@ -8,18 +8,21 @@ Aphotic generates its color palette from whatever wallpaper is active and applie
 
 Color generation runs through [`wallust`](https://codeberg.org/explosion-mental/wallust), invoked with `wallust run <image>` against the active wallpaper. `Configs/wallust/wallust.toml` sets `check_contrast = true` globally — wallust's own fix for a real bug where a dark/desaturated wallpaper region could otherwise generate an ANSI color with barely any contrast against the background (dim-gray `color8` was the actual offender), which made things like `ls` output or zsh-autosuggestions nearly unreadable. This applies to every palette generation automatically, no per-theme opt-in needed.
 
-A `matugen`-based second color engine is planned but not wired up yet — `theme.toml` reserves the config slot (`[engine].name`), but every apply path runs wallust regardless of what that key says. Pinning `name = "matugen"` today just prints a warning and falls back to wallust rather than silently ignoring the pin.
+[`matugen`](https://github.com/InioX/matugen) is the second colour engine, picked per theme with `[engine].name = "matugen"`. Where wallust produces the 16 ANSI slots, matugen produces real Material You 3 roles, and the shell uses those roles directly. Both engines write the same output files, so switching a theme between them changes how the colours are chosen, not which apps get themed. Every apply path (the CLI, Settings → Appearance, the wallpaper picker, <kbd>Super</kbd>+<kbd>W</kbd>, `aphotic scheme set`) reads the key; any other name warns and falls back to wallust. None of the eight shipped themes pin matugen. See `themes/THEME_SPEC.md` in the repo for the full comparison.
 
 ### What gets themed
 
 Wallust's generated palette is applied live to:
 
 - **Kitty** terminal
+- **Hyprland** — window borders (`~/.config/hypr/colors.lua`)
 - **Quickshell** — the entire shell: bar, launcher, notifications, OSD, lock screen, session menu, dashboard
+- **The Aphotic greeter** (login screen) — its own palette and wallpaper snapshot, resynced on every change (`aphotic greeter sync`)
+- **Kvantum** (Qt apps) and **swaylock**
 - **Cava** audio visualizer
 - **Firefox** — requires the [Pywalfox extension](https://addons.mozilla.org/en-US/firefox/addon/pywalfox/); without it, Firefox theming does nothing
 - **VS Code** — requires the [Wal Theme extension](https://marketplace.visualstudio.com/items?itemName=dlasagno.wal-theme) (bundled and set as the active color theme automatically by `install.sh`); it updates live off wallust's own `~/.cache/wal/colors`/`colors.json` output. If a fresh install doesn't pick up a change immediately, reload the VS Code window once — its file watcher needs `~/.cache/wal/` to already exist when it starts
-- **GTK** — in progress, not fully wired yet
+- **GTK3** apps (`~/.config/gtk-3.0/gtk.css`) and **GTK4/libadwaita** apps. libadwaita only reads its stylesheet at startup, so a theme change re-deploys it and restarts GTK4 apps that are idle; `aphotic theme refresh-gtk` does the same by hand
 
 ## Themes vs. wallpapers vs. schemes
 
@@ -40,7 +43,7 @@ display_name = "Tokyo Night"
 description = "Neon purples and blues, city-at-night palette."
 
 [engine]
-name = "wallust"        # "wallust" | "matugen" (matugen not wired yet)
+name = "wallust"        # "wallust" | "matugen"
 backend = "fastresize"  # wallust -b: full | resized | wal | thumb | fastresize
 palette = "kmeans"      # wallust -p: salience | ansi | kmeans
 colorscheme = "some-name"  # fixed palette instead of image-derived — mutually exclusive with backend/palette
@@ -61,6 +64,8 @@ default = "wallpaper-one.jpg"
 Every `[engine]` field is a pin, not a requirement — a theme only needs one when its wallpapers need something different from the global default (a low-contrast pastel wallpaper might pin `palette = "ansi"` because `kmeans` picks muddy clusters on it). None of the 8 shipped themes currently use a fixed `colorscheme` — HackTheBox briefly did, but its dynamically-derived look was preferred, so all 8 currently derive from their image. The mechanism itself is real and tested (`Configs/wallust/colorschemes/<name>.json`, pywal format), just unused for now.
 
 `[wallpaper].default` is only which image shows when you switch *into* the theme the first time — Aphotic remembers whichever wallpaper you last had active per-theme (`~/.local/state/aphotic/theme.json`) and resumes there afterward, not `default`.
+
+matugen themes use `scheme` (matugen `-t`, e.g. `scheme-vibrant`) and `contrast` (`--contrast`, -1 to 1) instead of `backend`/`palette`/`colorscheme`; `style` applies to both.
 
 **Icon/cursor/GTK pins** (`[icons].icon_theme`/`cursor_theme`, `[gtk].theme`) only apply while you haven't manually overridden that setting in Settings → Personalization — the moment you pick one yourself, theme switching stops touching it permanently (there's no UI to reset that flag). The **folder-icon accent** (`[icons].papirus_color`) is different: real per-icon recoloring isn't possible with a normal icon theme since each icon's colors are baked into its file, so this instead swaps [Papirus](https://github.com/PapirusDevelopmentTeam/papirus-icon-theme)'s folder icons between ~16 preset colors via [papirus-folders](https://github.com/PapirusDevelopmentTeam/papirus-folders) — it's always applied when set, independent of the manual-override flags above. That call writes under `/usr/share/icons/`, so it needs passwordless sudo to run automatically from a theme switch; without it, the step just warns and no-ops instead of blocking on a password prompt.
 
@@ -86,10 +91,10 @@ aphotic theme remove <name>          # delete a downloaded (non-core) theme
 Switching themes/wallpapers from the CLI, the launcher's `~` mode, or Settings → Appearance all go through the same apply path, so state (`~/.local/state/aphotic/theme.json`) and every downstream sync stay consistent regardless of which one you used. Applying a theme or wallpaper:
 
 1. Sets the wallpaper via `awww` (with a wipe transition).
-2. Regenerates the palette with `wallust` (or a fixed `colorscheme` if pinned).
+2. Regenerates the palette with the theme's engine: `wallust` (or a fixed `colorscheme` if pinned) or `matugen`.
 3. Fires every enabled plugin's `on_theme_change` hook with the resolved palette as JSON (see [Supported Features](Supported-Features) for the plugin system).
 4. Applies the folder-icon accent and any icon/cursor/GTK pins that haven't been manually overridden.
-5. Persists theme/wallpaper state and syncs SDDM's login background to match (see below).
+5. Persists theme/wallpaper state and syncs the login screens to match: the Aphotic greeter's palette and wallpaper, and SDDM's background (see below).
 
 Quickshell picks up the new palette live via `Colours.qml`'s file watch — no reload needed.
 
@@ -127,6 +132,10 @@ aphotic plugin install live-wallpaper
 
 Video decode runs for as long as your desktop is visible, which is why it is a plugin rather than base behaviour. It pauses on battery and whenever a window covers the workspace (both on by default, under **Settings → Appearance → Live Wallpapers**), falling back to the still frame underneath. Remove the plugin and your video wallpapers keep working as stills rather than disappearing.
 
+## Theme Creator
+
+**Settings → Theme Creator** builds a *static* theme with a full palette editor: a fixed colorscheme (`~/.config/wallust/colorschemes/<slug>.json`, pywal format) plus a matching `~/.config/awww/<slug>/theme.toml` that pins `[engine].colorscheme` to it. The colours stay the same whichever wallpaper you pick in it.
+
 ## Community themes
 
 Themes can be downloaded from a remote index the same way plugins are:
@@ -141,11 +150,11 @@ aphotic theme remove <name>          # delete a downloaded (non-core) theme
 
 Core themes (the eight that ship with the repo) cannot be removed. Community themes are stored alongside core themes under `~/.config/awww/` and follow the same `theme.toml` contract.
 
-## Thunar and SDDM integration
+## Thunar and login screen integration
 
 Thunar has a right-click **Set as Theme** action for building a theme straight from an image in `$HOME/Pictures` (avoid special characters at the front of the path).
 
-Every theme/wallpaper change also fires a best-effort sync (`aphotic sddm sync`) that copies the current wallpaper into the SDDM login theme and points its `theme.conf` `Background=` at it, keeping the login screen's background matched to whatever's currently active. Like the folder-icon accent, this needs passwordless sudo to run non-interactively from an automatic theme switch (the theme directory is normally chowned to your user by `install.sh`, so it's often sudo-free in practice) — without it, the sync just warns and no-ops rather than blocking on a password prompt. `aphotic sddm greeting [text]` sets or prints the login screen's greeting text the same way.
+Every theme/wallpaper change also resyncs the Aphotic greeter (`aphotic greeter sync`), so the login screen shows your current wallpaper and palette. For installs that kept SDDM, the same change fires a best-effort sync (`aphotic sddm sync`) that copies the current wallpaper into the SDDM login theme and points its `theme.conf` `Background=` at it, keeping the login screen's background matched to whatever's currently active. Like the folder-icon accent, this needs passwordless sudo to run non-interactively from an automatic theme switch (the theme directory is normally chowned to your user by `install.sh`, so it's often sudo-free in practice) — without it, the sync just warns and no-ops rather than blocking on a password prompt. `aphotic sddm greeting [text]` sets or prints the login screen's greeting text the same way.
 
 ## See also
 

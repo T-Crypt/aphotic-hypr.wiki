@@ -8,20 +8,23 @@ Everything below is real and shipped — not a roadmap. See [Project Status](Pro
 - 10 workspaces, switch/move with <kbd>Super</kbd>+<kbd>0-9</kbd> / <kbd>Super</kbd>+<kbd>Shift</kbd>+<kbd>0-9</kbd>, scroll to cycle, jump-to-empty.
 - Special (scratchpad) workspace cycling.
 - Move/resize via <kbd>Super</kbd>+drag.
+- **Alt+Tab switcher** — an overlay that snapshots every window once and commits when you release Alt. <kbd>Tab</kbd>/<kbd>Shift</kbd>+<kbd>Tab</kbd> step through windows, the arrow keys move between workspaces (left/right) and windows (up/down), the home-row keys <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> <kbd>F</kbd> <kbd>G</kbd> <kbd>H</kbd> <kbd>J</kbd> <kbd>K</kbd> <kbd>L</kbd> <kbd>;</kbd> pick workspace 1–10, <kbd>1</kbd>–<kbd>9</kbd> pick a window in it, <kbd>Enter</kbd>/<kbd>Space</kbd> commit, <kbd>Esc</kbd> cancels.
 
 Full reference: [Keybindings](Keybindings).
 
 ## The Quickshell Shell
 
-A single hand-vendored [Quickshell](https://quickshell.org) shell — not an installed dependency, the QML is checked into the repo — fully replaces Waybar, Mako, Swaylock, and Rofi.
+A single hand-vendored [Quickshell](https://quickshell.org) shell — not an installed dependency, the QML is checked into the repo — replaces Waybar, Mako, and Rofi, and brings its own lock screen.
+
+**Signal line** (Settings → Bar, as the Full style's skin) is a shell-wide look added in 2.0.7: a flat bar with an accent baseline, and glass panels, hairline borders and reworked layouts across every surface below. See [Bar Styles](Bar-Styles#signal-line).
 
 ### Bar (five swappable styles)
 
-- **Full** — the original bar, dockable to any edge, pill or square background, real hover popouts on every status icon.
+- **Capsule** — a single self-sizing floating pill of modular pieces (workspaces, clock, status icons, an optional media chip) instead of an edge-spanning strip. The default on a fresh install.
+- **Full** — the original bar, dockable to any edge, with a Pill, Square or Signal line skin, real hover popouts on every status icon.
 - **Dock** — a floating macOS-inspired app dock with pinned + running apps and hover-scale magnification.
 - **Taskbar** — a Windows-style grouped task list with a start button.
 - **Minimal** — an Omarchy-style single-accent-color icon strip.
-- **Capsule** — a single self-sizing floating pill of modular pieces (workspaces, clock, status icons, an optional media chip) instead of an edge-spanning strip.
 
 Switch live from Settings → Bar (with real live-scaled previews), `aphotic bar style <full|dock|taskbar|minimal|capsule>`, or cycle with <kbd>Super</kbd>+<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>B</kbd>. See [Bar Styles](Bar-Styles) for the full per-style option reference.
 
@@ -50,48 +53,55 @@ One search box (<kbd>Super</kbd>+<kbd>A</kbd> or <kbd>Super</kbd>+<kbd>Space</kb
 | `>` | Clipboard history (`cliphist`, with pinning) |
 | `:` | Emoji picker |
 | `/` | Switch to an open window |
-| `~` | Change wallpaper |
-| `@` | Jump to a project — opens a terminal running `claude` plus an editor |
+| `~` | Browse themes; `~<theme>/` lists that theme's wallpapers |
+| `@` | Jump to a project — opens a terminal running `claude`, plus VS Code if it's installed |
+| `?` | Search Settings |
+| `!` | Search keybinds |
+| `=` | Calculator |
 
 ### Notifications, OSD, Lock, Session
 
 - **Notifications** — real popup toasts, top-right, with a full history view. <kbd>Super</kbd>+<kbd>N</kbd> toggles history, <kbd>Super</kbd>+<kbd>Shift</kbd>+<kbd>N</kbd> clears everything.
 - **OSD** — volume/mic/brightness popups on change, configurable enable flags and hide-delay.
-- **Lock screen** — a real `ext-session-lock-v1` surface with real PAM auth (<kbd>Super</kbd>+<kbd>L</kbd>).
-- **Session/power menu** — lock, suspend, log out, hibernate, reboot, shut down (<kbd>Super</kbd>+<kbd>Backspace</kbd>).
+- **Lock screen** — a real `ext-session-lock-v1` surface with real PAM auth (<kbd>Super</kbd>+<kbd>L</kbd>, and idle locking). The session menu's Lock button still runs `swaylock`.
+- **Session/power menu** — lock, suspend, log out, hibernate, reboot, shut down (<kbd>Super</kbd>+<kbd>Backspace</kbd> or <kbd>Super</kbd>+<kbd>M</kbd>).
+- **Login screen** — the Aphotic greeter, a Quickshell surface running on greetd with your theme's wallpaper and palette. The installer makes it the login screen (skip with `--keep-sddm`; Omarchy keeps its own). `aphotic greeter` resyncs its palette and wallpaper; `aphotic displaymanager` reports or switches between greetd and sddm.
 
 ### Command Center (Dashboard)
 
 <kbd>Super</kbd>+<kbd>D</kbd> opens a tabbed overlay:
 
 - **Dashboard** — clock, calendar, now-playing media, a Pomodoro card, Wi-Fi/Bluetooth/DND quick toggles, a live weather card.
+- **Flow** — a live map of which workloads (AI, gaming, security, dev, and optionally the shell itself) hold which resources, with contention, workload passports and action receipts. See [Resource Engine](Resource-Engine).
 - **Performance** — live CPU/GPU/memory/storage/network cards.
 - **Workspaces** — a numbered grid, click to jump.
 - **Wallpapers** — cycle/pick within the active theme live, without opening Settings.
 - **AI Chat** — see below.
 
+Plugins can add their own tabs after these.
+
 ### Settings (Control Center)
 
-<kbd>Super</kbd>+<kbd>I</kbd> opens a full-screen panel with a searchable category rail:
+<kbd>Super</kbd>+<kbd>I</kbd> opens a full-screen panel with a searchable category rail, grouped Look / Desktop / Input / Services / System. A plugin's own settings pane shows up as a collapsed section inside the category it names (or inside Plugins), and the search box finds it by name:
 
 | Category | Covers |
 |---|---|
 | Appearance | Theme grid, wallpaper picker (active theme + browse-all), picker layout, slideshow |
 | Theme Creator | Build a static custom theme with a full palette editor |
-| Personalization | Accent color, cursor theme + size, icon theme, per-status-icon color overrides |
-| Language | Keyboard layouts, input |
-| Bar | Style picker (live previews), position, density, per-style options, command palette slots |
+| Personalization | Accent color, depth effects, cursor theme + size, icon theme, per-app icon overrides, GTK window theme, per-status-icon color overrides |
+| Bar | Style picker (live previews), visibility, position, density, orientation, Full style skin (Pill / Square / Signal line), Full's widget list, per-style options, command palette slots, notch palette |
 | Launcher | Results style |
-| Displays | Live per-monitor info (read-only — live resolution/scale editing isn't wired up yet) |
-| Clock / Date | 12/24-hour format, desktop clock, weather location + units |
+| Clock / Date | 12/24-hour format, date in the bar clock, desktop clock, weather location + units |
 | OSD / Notifications | Show/hide, sliders, timeouts |
-| AI | Active provider, Ollama host/model manager, API keys, Hardware Advisor, Assistant status |
-| Power & Security | Power profile switcher, idle/lock/suspend timeouts, lockout info |
-| Network | VPN config path, auto-connect, live status/connect |
+| Displays | Live per-monitor info (read-only — live resolution/scale editing isn't wired up yet) |
+| Language | Keyboard layouts, input |
 | Workspace Profiles | Named, one-key launch groups |
+| AI | Active provider, Ollama host/model manager, llama-swap and LM Studio hosts, inference mode (Auto/Off), API keys, model storage, quick-chat defaults, Hardware Advisor, Assistant status |
+| Network | VPN config path, auto-connect, live status/connect |
+| Power & Security | Power profile switcher, screensaver/lock/suspend when idle with timeouts, lockout info |
 | Plugins | Installed list + a live-filterable **Browse available** list |
-| System | Live `aphotic doctor` output, Overview, Hardware, on-demand package check |
-| About | Version, repo link, wallpaper credits |
+| System | Safe mode status, Overview, Hardware, live `aphotic doctor` output, on-demand package check, scheduled pending-update check |
+| About | Version, repo and license links, Sync update (re-deploys the config and refreshes plugins), plugin updates, missing packages |
 
 ### Intelligence
 
@@ -99,10 +109,11 @@ One search box (<kbd>Super</kbd>+<kbd>A</kbd> or <kbd>Super</kbd>+<kbd>Space</kb
 
 ### AI Chat
 
-Both AI Chat (in the Command Center) and Intelligence share the same backend and talk to four providers behind one interface:
+Both AI Chat (in the Command Center) and Intelligence share the same backend and talk to four built-in providers behind one interface, plus any a `chat-provider` plugin adds:
 
 - **Claude** (via the `claude` CLI), **Ollama** (local/LAN, no key needed), **Gemini**, **ChatGPT** — each shows a clear inline message if unconfigured instead of failing silently.
 - **Ollama model manager** (Settings → AI) — live/idle status, VRAM usage, one-click set-active/delete/pull.
+- **Inference mode** — when a local model host (Ollama, llama-swap, LM Studio) loads a model, the shell turns off Hyprland blur, shadows and animations and pauses the plugins that can be paused, then brings them back 20 seconds after the model unloads. A notification says when it turns on and off. Auto by default; set Off in Settings → AI, or drive it with `qs -c aphotic ipc call inference <enter|exit|auto|off|status>`.
 - **Aphotic Assistant** (opt-in, NVIDIA only) — a local chatbot with a fixed persona, installed via `install.sh --with-assistant`. Shows up as a fifth provider once installed.
 - **Agent module** (bar icon) — tracks whichever harnesses (Claude Code, Codex, OpenCode) you've installed the matching `<harness>-hooks` plugin for: left-click for a session/usage panel, right-click launches the harness in a new terminal, middle-click cycles between them. Ollama isn't a harness and doesn't appear here.
 - **Agent Graph tab, Agent Audit, and the Agent Notch Tile** — a live, zoomable node graph of a harness session's tool calls as they happen with a replay transport for finished runs (Agent Graph), a workspace-hosted run inspector over the same run history (Agent Audit), and a notch tile carrying waiting-for-input/phase/token status (Agent Notch Tile). Each needs the `ai` layer plus its own plugin install — see [Agentic Workflows](Agentic-Workflows) and [Plugin System](Plugin-System) for how the opt-ins work and exactly what's collected.
@@ -111,7 +122,7 @@ Both AI Chat (in the Command Center) and Intelligence share the same backend and
 
 - **Host info** — click to copy your LAN IP, hover for hostname + IP.
 - **Pomodoro timer** — 25/5 cycle, click to start/pause, auto-engages Do Not Disturb during focus.
-- **VPN** — status for NetworkManager-managed VPN connections.
+- **VPN** — status for NetworkManager-managed VPN connections. The raw OpenVPN profile in Settings → Network (`aphotic vpn`) is separate and isn't shown here.
 - **Do Not Disturb** — <kbd>Super</kbd>+<kbd>Shift</kbd>+<kbd>D</kbd>.
 
 ### Screen capture
@@ -122,7 +133,7 @@ Both AI Chat (in the Command Center) and Intelligence share the same backend and
 
 ## Plugin System
 
-Aphotic base is the shell, rice/theming, Settings, and core Quickshell modules — everything else, including all AI capabilities, is an independently installable and removable plugin distributed from a separate [`aphotic-plugins`](https://github.com/T-Crypt/aphotic-plugins) repo. See [Plugin System](Plugin-System) for the manifest format, the full capability model (`theme-hook`, `project-hook`, `workspace-hook`, `harness-hook`, `ui-surface`, `cli`, `profile`, `profile-hook`, `agent-event-hook`, `action`), and the current plugin roster.
+Aphotic base is the shell, rice/theming, Settings, and core Quickshell modules — everything else, including all AI capabilities, is an independently installable and removable plugin distributed from a separate [`aphotic-plugins`](https://github.com/T-Crypt/aphotic-plugins) repo. See [Plugin System](Plugin-System) for the manifest format, the capability model (this release hosts `ui-surface`, `theme-hook`, `project-hook`, `workspace-hook`, `harness-hook`, `profile`, `cli`, `chat-provider`, and `action`), and the current plugin roster.
 
 ## Theming
 
@@ -157,9 +168,9 @@ All three persist their stats to `~/.local/state/aphotic/game-scores.json`.
 
 Run `aphotic --help` for the full, always-current list — commands are auto-discovered, so this list can't drift silently. Highlights:
 
-- **Core**: `agent`, `doctor`, `reload`, `shell`
-- **Config**: `bar`, `config`, `plugin`, `scheme`, `sddm`, `theme`, `vpn`, `wallpaper`
-- **Lifecycle**: `backup`, `report`, `restore`, `update`
+- **Core**: `agent`, `diff`, `doctor`, `perf`, `reload`, `runtime`, `shell`, `status`
+- **Config**: `bar`, `config`, `context`, `displaymanager`, `greeter`, `plugin`, `scheme`, `sddm`, `theme`, `vpn`, `wallpaper`
+- **Lifecycle**: `backup`, `packages`, `reconcile`, `recovery`, `report`, `restore`, `rollback`, `safemode`, `sync`, `update`, `whatsnew`
 - **AI**: `ai`
 - **Build**: `iso`
 - **Fun**: `play`
@@ -173,7 +184,7 @@ When two of these layers' workloads compete for the same GPU (a local model and 
 ## Installation Safety
 
 - **Declarative** — package sets are TOML data (`profiles/*.toml`), not bash arrays.
-- **Snapshotted** — every install/update backs up your current configs first (`~/.config-backup/`, restored automatically by `./uninstall.sh`); a separate `aphotic backup` CLI (`~/.local/state/aphotic/backups/`) covers manual, on-demand dotfile snapshots — see [Installation](Installation#backup-system).
+- **Snapshotted** — every `install.sh` run backs up your current configs first (`~/.config-backup/`, restored automatically by `./uninstall.sh`); a separate `aphotic backup` CLI (`~/.local/state/aphotic/backups/`) covers manual, on-demand dotfile snapshots — see [Installation](Installation#backup-system).
 - **Dry-run** — `--dry-run` prints the entire plan and touches nothing.
 - **Reversible** — `./uninstall.sh` restores your most recent backup.
 - **No telemetry** — nothing here phones home.
@@ -182,6 +193,6 @@ When two of these layers' workloads compete for the same GPU (a local model and 
 
 - Arch Linux / AUR-based distros only — no other distro is supported or planned.
 - Wayland-native throughout; requires Hyprland.
-- An AUR helper (`yay` or `paru`) for AUR-sourced packages.
+- AUR packages go through `yay` or `paru`; the installer builds `yay` if neither is present.
 
 See [Compatibility](Compatibility) for the detailed breakdown.

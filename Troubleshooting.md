@@ -14,11 +14,15 @@ chmod +x install.sh
 
 ### Package installation failures
 
-**Cause**: No AUR helper detected, or a network issue.
+**Cause**: A network issue, a package broken upstream, or a failed AUR build.
 **Solution**:
-1. Make sure an AUR helper (`yay` or `paru`) is installed — Aphotic detects but doesn't install one for you.
-2. Check your internet connection.
-3. Run `./install.sh --dry-run` first to see the full resolved plan without installing anything.
+1. Read the installer's one-line explanation and the end of `install.log`. An optional package that fails is skipped and listed at the end; a required one stops the install.
+2. If a required official package is broken today, accept the installer's offer to finish from the Arch Linux Archive snapshot of the last day the nightly install canary passed.
+3. Check your internet connection.
+4. Run `./install.sh --dry-run` first to see the full resolved plan without installing anything.
+5. On a terminal the installer offers a redacted failure report you can review and send as a GitHub issue.
+
+You don't need an AUR helper beforehand: the installer builds `yay` if neither `yay` nor `paru` is present.
 
 ### Backup creation failures
 
@@ -61,11 +65,15 @@ chmod +x install.sh
 
 ### Quickshell not launching properly
 
-**Cause**: A missing dependency, or an incomplete install.
+**Cause**: A missing dependency, an incomplete install, or a plugin that breaks startup.
 **Solution**:
-1. Confirm the packages your profile needs are actually installed (`full` pulls in more than `minimal` — see [Profiles & Layers](Profiles-and-Layers)).
-2. Confirm the shell's QML is present at `Configs/quickshell/aphotic/` in your checkout.
-3. Restart the daemon: `SUPER+B`, or from a terminal: `pkill -x qs && qs -c aphotic` to see errors directly instead of relying on the systemd-supervised restart.
+1. Press <kbd>Super</kbd>+<kbd>Shift</kbd>+<kbd>B</kbd> (or run `aphotic recovery present`). It is a Hyprland bind, so it works when the shell doesn't, and it shows what failed with the recovery options: disable the suspected plugin, safe mode, restore the last good state, or continue. `aphotic recovery status` prints the same diagnosis in a terminal.
+2. `aphotic safemode on` holds every plugin back so the shell starts as core only; `aphotic safemode off` loads them again.
+
+If recovery doesn't help:
+3. Confirm the packages your profile needs are actually installed (`full` pulls in more than `minimal` — see [Profiles & Layers](Profiles-and-Layers)). `aphotic sync --check` lists any the installed release expects that are missing.
+4. Confirm the shell's QML is present at `~/.config/quickshell/aphotic/`.
+5. Restart the daemon: `SUPER+B`, or from a terminal: `pkill -x qs && qs -c aphotic` to see errors directly instead of relying on the systemd-supervised restart.
 
 ### Wallpaper changes not applying
 
@@ -88,17 +96,19 @@ chmod +x install.sh
 
 **Cause**: A background service, or a specific Quickshell module doing more work than expected.
 **Solution**:
-1. Use `htop`/`btop` to identify what's actually using CPU — don't assume it's Quickshell without checking.
+1. Use `htop`/`btop` to identify what's actually using CPU — don't assume it's Quickshell without checking. `aphotic perf snapshot` records the shell's and Hyprland's cost, and `aphotic runtime` shows which shell surfaces are live.
 2. If it is a Quickshell process, note which module and open an issue (see [Support](Support)) with the details — this is the kind of thing that's actionable to fix upstream, not something to work around blindly.
 
 ## Diagnostic Commands
 
 ```bash
 aphotic doctor              # dependency + config drift check
+aphotic status              # profile, layers, plugins, services and version drift on one screen
+aphotic recovery status     # why the shell failed to start, if it did
 aphotic theme list           # confirm theme data is readable
 ./install.sh --dry-run       # see the full resolved plan, change nothing
 aphotic ai status            # reachability check for Claude CLI / Ollama, if the ai layer is on
-cat install.log              # the installer's own log, at the repo root
+cat install.log              # the installer's own log, in the directory you ran install.sh from
 ```
 
 ## Recovery

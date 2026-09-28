@@ -24,7 +24,7 @@ Two separate opt-ins, both required:
 ./install.sh --opt-in               # or the interactive layer picker
 ```
 
-Running `install.sh` with no flags at all installs the daily-driver setup (no optional layers) with zero prompts — `ai` has to be picked explicitly, one way or the other.
+The guided setup (`./install.sh` with no flags, on a terminal) offers it in its "optional extra tool sets" step, where Enter means none; a non-interactive run with no flags installs no optional layers. Either way `ai` has to be picked explicitly.
 
 **2. The plugin(s) you actually want**, any time after that, not just during install:
 
@@ -43,8 +43,8 @@ Each is independent: `agent-graph`/`agent-audit`/`agent-notch-tile` alone give y
 
 Selecting `ai` at install time does two concrete things, both reversible by de-selecting it on a re-run:
 
-1. **Installs Ollama + `llmfit`** and enables a systemd user timer (`aphotic-agent-usage.timer`) that refreshes aggregate token-usage numbers every 15 minutes.
-2. Unlocks (but doesn't itself install) the AI-related shell surfaces — `services/InstallProfile.qml` reads `aphotic.toml`'s resolved layer list and gates every one of them on it. Agent Graph, Agent Audit, the Agent Notch Tile, AI Chat, Intelligence, and the bar's agent icon are **absent**, not just idle, when the layer is off.
+1. **Installs Ollama (with the GPU runner for your card), `llmfit` and Claude Code**, and enables a systemd user timer (`aphotic-agent-usage.timer`) that refreshes aggregate token-usage numbers every 15 minutes.
+2. Unlocks (but doesn't itself install) the AI-tracking shell surfaces — `services/InstallProfile.qml` reads `aphotic.toml`'s resolved layer list, and every plugin that declares the `ai` layer, plus the bar's agent icon, is gated on it. Agent Graph, Agent Audit, the Agent Notch Tile and the agent icon are **absent**, not just idle, when the layer is off. The layer also gates the locally hosted chat providers (Ollama, the Assistant) and the local model hosts' claims. AI Chat and Intelligence are core and stay available without it, offering Claude, Gemini and ChatGPT.
 
 It does **not** wire any harness's hooks and does **not** install any of the AI-tracking plugins — those are the separate opt-ins from the previous section. A fresh `git clone` with no `aphotic.toml` yet (i.e. you haven't run `install.sh` at all) is treated as "`ai` on," so cloning the repo and running `qs -c aphotic` directly still shows the full shell for evaluation — though with zero plugins installed, that means no agent bar icon and none of the surfaces above until you install some.
 

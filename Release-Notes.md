@@ -2,6 +2,48 @@
 
 > These notes track real, shipped changes — sourced from the repo's own version-bump commits and [`RELEASE_NOTES.md`](https://github.com/T-Crypt/Aphotic-Hypr/blob/main/RELEASE_NOTES.md), not a projected roadmap. For the granular commit-by-commit history behind any entry, see the [compare view](https://github.com/T-Crypt/Aphotic-Hypr/commits/main) on GitHub.
 
+## v2.0.7 — September 27, 2026
+
+**The Signal line skin** brings one new look and one motion to every surface, and **the Aphotic greeter becomes your login screen**.
+
+- **Signal line**, a third skin for the Full bar style (Settings → Bar → Full style background): a flat bar with an accent baseline that flows into the notch, and glass panels, hairline borders and reworked layouts across the launcher, Command Center, Settings, popouts, notifications, OSD, lock screen, session menu, switcher and wallpaper picker. See [Bar Styles](Bar-Styles#signal-line)
+- One shared open/close motion for shell surfaces, whatever the bar style
+- The Aphotic greeter (greetd) is now the default login screen, restyled to match; sddm stays installed as the way back (`aphotic displaymanager switch sddm --confirm-tested`), and `install.sh --keep-sddm` skips the switch. Omarchy keeps its own login
+- A versioned plugin runtime API: a plugin's manifest `[api]` table grants it only the shell calls it names (`aphotic plugin api`)
+- One surface controller decides how shell surfaces coexist; the runtime context (`aphotic context`) and resource posture reach the whole desktop, and `aphotic runtime` shows them
+- The package search popout lists official packages before AUR results
+- The notch builds a plugin tile only while it's shown, and the package installer popout only while it's open
+- `aphotic vpn` expands `~` in the config path and says why a connect failed
+
+## v2.0.6 — September 24, 2026
+
+**Inference mode** steps the desktop aside for local models, and the installer now finishes on plain Arch and recovers from broken upstream packages.
+
+- **Inference mode**: when a local model host (Ollama, llama-swap, LM Studio) loads a model, the shell turns off blur, shadows and animations and pauses what it can, then restores everything 20 seconds after the model unloads. Auto by default, off in Settings → AI
+- One Resource Engine claimant for every local inference backend, with llama-swap models tracked as GPU claims; the Resource Engine gained CPU and memory claims, and only a workload with a profile asks for arbitration
+- Flow gained workload passports, action receipts, a contention preview, and an opt-in shell-activity layer
+- `install.sh` installs the newest release tag by default, with `--channel edge` for the development branch
+- A required package that is broken upstream can be finished from the Arch Linux Archive snapshot of the last day the nightly install canary passed
+- Install failures explain themselves in one line and offer an opt-in, redacted report
+- `install.sh` lets pacman install the official packages when no AUR helper is present, installs wallust from its upstream release instead of the AUR, recovers from a stale AUR build cache, and ships every binary the shell uses in both profiles
+- NVIDIA detection finds every driver and skips `nvidia-open` on pre-Turing cards
+- **Capsule** is the bar style a fresh install starts on; a side-docked capsule fits its own icons
+- `aphotic perf` snapshots the desktop's cost and checks it against a budget
+- Lower idle cost: CPU and memory read in process, local model hosts polled over HTTP in process, lock keys read from the keyboard LEDs, the local IP refreshed on network changes, and wallpapers decoded once at screen size
+
+## v2.0.5 — September 10, 2026
+
+**Flow**, a new Command Center tab, is a live map of which resources your AI, gaming, security and dev work is claiming. See [Resource Engine → Flow](Resource-Engine#flow).
+
+- The wallpaper picker gained three layouts (coverflow, grid, dock), video wallpapers (shown as a still, with motion from the Live Wallpapers plugin), and a background surface kind for plugins
+- An Alt+Tab switcher that snapshots windows and commits on release
+- A workspace host for plugin tools: `SUPER+SHIFT+W`, bound only while a plugin provides the plane
+- GTK4 and libadwaita apps take the active theme's colours
+- `aphotic status`, `aphotic diff`, `aphotic reconcile` and `aphotic rollback` report and converge plugin state against `aphotic.toml`; `aphotic doctor` reports checkout drift
+- `aphotic plugin validate` checks a plugin before it installs
+- Settings → About can run a config-only sync and says when packages are missing
+- The public documentation site
+
 ## v2.0.4 — September 6, 2026
 
 **Desktop Pets** now ship with three drawn, theme-recolored companions: Lumen, Cipher, and Kozumi. Install the Desktop Pet plugin to add one as an optional desktop overlay.
@@ -15,6 +57,20 @@
 - Fixed a fresh install with no wallpaper picked yet showing solid black instead of the intended empty state
 - Omarchy's own competing desktop shell is now replaced the same way Aphotic already replaces Waybar/Mako/Swaylock/Rofi elsewhere, and its idle screensaver keeps working through Aphotic's own `hypridle` config
 - Default bar style is now `minimal`, docked top/horizontal by default
+
+## v2.0.2 — September 4, 2026
+
+**A fifth bar style, the Capsule**, and a rebuilt notch that follows your bar to whichever edge it's docked on.
+
+## v2.0.1 — September 3, 2026
+
+`install.sh` now detects AMD GPUs, installs their Mesa and RADV Vulkan drivers, and picks the Ollama GPU runner that matches your card (`ollama-rocm` on AMD, `ollama-cuda` on NVIDIA), so local models stop running on the CPU.
+
+- A guided install flow for first-time users in place of twelve scattered prompts
+- A plugin can contribute a chat provider, and the install refuses a plugin this shell has no host for
+- Optional package failures are skipped and reported instead of aborting the install
+- Themes can be downloaded from a remote index, and each theme's palette is clamped to its own margins
+- The notch, and Settings → Language with live keyboard-layout apply
 
 ## v2.0.0 — August 31, 2026
 

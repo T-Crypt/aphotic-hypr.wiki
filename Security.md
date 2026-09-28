@@ -6,24 +6,26 @@ Security considerations for installing and running Aphotic, plus a deep dive on 
 
 ## Installation Safety
 
-- **Pre-install backups** — every install/update snapshots your current configs first, to `~/.config-backup/`, before anything is touched. `--no-backup` skips this (off by default; use with intent), and `--keep-backups <N>` controls how many timestamped backups are retained (default 5).
-- **Dry-run** — `--dry-run` prints the full resolved install plan (every package, every layer, every detected system fact) and exits. Nothing is installed, backed up, or written. It's checked before anything else runs, so no `sudo` prompt happens first.
+- **Pre-install backups** — every `install.sh` run snapshots your current configs first, to `~/.config-backup/`, before anything is touched. `--no-backup` skips this (off by default; use with intent), and `--keep-backups <N>` controls how many timestamped backups are retained (default 5).
+- **Dry-run** — `--dry-run` prints the full resolved install plan (every package, every layer, every detected system fact) and exits. Nothing is installed, backed up, or written. It doesn't install, write, or switch the checkout to a release tag.
 - **Reversible** — `./uninstall.sh` restores your most recent backup. Pass `--purge-packages` if you also want it to remove everything your profile installed, behind its own separate confirmation.
 - **Protected files** — `~/.config/hypr/custom.lua` is never overwritten by the installer once it exists. Put your own Hyprland tweaks there and a re-run or `aphotic update` won't clobber them.
-- **Config-only sync** — `install.sh --config-only` backs up and copies `Configs/` over `~/.config/` with no package installs, no system prep, no wizard, and no `sudo` prompt.
+- **Config-only sync** — `install.sh --config-only` backs up and copies `Configs/` over `~/.config/` with no package installs, no system prep, and no wizard. It still refreshes the greeter's system-wide files, which uses `sudo`: on a terminal that can mean a password prompt; without one it skips that step with a warning.
 
 ## Package Sources
 
-- Standard packages come from Arch's official repositories; AUR-sourced packages come through an AUR helper (`yay` or `paru`).
-- The `exploit` layer family additionally sources from the **BlackArch** repository — see below. This is the one place Aphotic reaches outside Arch's official repos and the AUR.
+- Standard packages come from Arch's official repositories; AUR-sourced packages come through an AUR helper (`yay` or `paru`). If neither is installed, the installer builds `yay` from its AUR git repo.
+- `wallust` isn't packaged in any Arch repo, so the installer downloads the upstream static binary from its Codeberg releases and checks it against a pinned SHA-256 before installing it.
+- When a required official package is broken upstream, the installer can offer to install it from the **Arch Linux Archive** snapshot of the last day the nightly install canary passed. It reads that date from the project's `canary-status` branch on GitHub. Nothing happens without your yes.
+- The `exploit` layer family additionally sources from the **BlackArch** repository — see below.
 
 ## Data Collection & Telemetry
 
-Aphotic does not phone home. There's no analytics SDK, no crash reporter, and no update-check pinging a server.
+Aphotic does not phone home. There's no analytics SDK and no crash reporter. The network requests it does make are the ones you'd expect from what you use: the weather card (Open-Meteo), Settings → About's update check (the GitHub releases API, only when you click it), `aphotic packages check` and its optional timer (your package mirrors and the AUR), theme and plugin index fetches, and any AI provider you configure. When an install fails, the installer offers a failure report you review first; it's only sent, as a GitHub issue, if you answer yes.
 
 What's actually collected, and where it stays:
 
-- **AI usage tracking** (only if the `ai` layer is enabled) — a 15-minute local scan of Claude Code/Codex transcripts for aggregate token counts, never prompts or responses. Ollama isn't a harness and isn't part of this scan. Stays local; see [Supported Features](Supported-Features).
+- **AI usage tracking** (only if the `ai` layer is enabled) — a 15-minute local scan of Claude Code/Codex transcripts for aggregate token counts, never prompts or responses. Ollama isn't a harness and isn't part of this scan. Stays local; see [Agentic Workflows](Agentic-Workflows).
 - **Agent Graph, Agent Audit, and the Agent Notch Tile** (opt-in `ui-surface` plugins, each needs the `ai` layer plus its own `aphotic plugin install <name>`) — visualize or inspect a harness session's tool calls from a shared local event history. See [Agentic Workflows](Agentic-Workflows) and [Plugin System](Plugin-System) for exactly what is and isn't collected and how the opt-ins work.
 - **Exploit-layer acknowledgment log** (only if you select an `exploit-*` layer) — see below.
 - **Game scores, settings, theme state** — all local JSON under `~/.local/state/aphotic/`.
@@ -40,7 +42,7 @@ Offensive-security/CTF tooling is split into focused sublayers instead of one fl
 |---|---|---|
 | `exploit-recon` | nmap, amass, subfinder, theHarvester, recon-ng | yes |
 | `exploit-web` | Burp Suite (Community Edition), sqlmap, ffuf, gobuster, nikto, ZAP | yes |
-| `exploit-network` | Wireshark, aircrack-ng suite, bettercap, tcpdump | yes |
+| `exploit-network` | Wireshark, aircrack-ng suite, bettercap, tcpdump, OpenVPN | yes |
 | `exploit-passwords` | John the Ripper, hashcat, Hydra | yes |
 | `exploit-wordlists` | rockyou (opt-in only, see below) | no |
 | `exploit-reversing` | Ghidra, radare2, Cutter, gdb + pwndbg, binwalk | yes |
@@ -84,7 +86,7 @@ BlackArch is **not held to the same stability bar as Arch's own official repos**
 **How it's enabled** — mirrors what a careful sysadmin would do by hand rather than a blind curl-pipe-sudo:
 
 1. Skip entirely if `/etc/pacman.conf` already has a `[blackarch]` section.
-2. Download BlackArch's official `strap.sh` bootstrap script and its published `sha1sum`.
+2. Download BlackArch's official `strap.sh` bootstrap script and its published SHA-1 checksum (`https://blackarch.org/checksums/strap`).
 3. Verify the checksum. If it doesn't match, stop and change nothing — the exploit-layer packages will just fail to resolve, same as any other unavailable package.
 4. Only then run `strap.sh` (which appends the `[blackarch]` section and imports/signs their key) and `pacman -Sy` to refresh package databases.
 
@@ -109,7 +111,7 @@ sudo pacman -S extra/<package>
 
 ### The authorized-use disclaimer
 
-Selecting `exploit` or any `exploit-*` sublayer — in the install wizard, via `--with`, or later through the layer-management CLI/Settings UI — gates on a full-screen, un-skippable disclaimer before anything is installed. It requires typing `"I understand"` (not a bare Enter-to-dismiss).
+Selecting `exploit` or any `exploit-*` sublayer — in the guided setup, the `--opt-in` picker, or via `--with` — gates on a full-screen, un-skippable disclaimer before anything is installed. It requires typing `"I understand"` (not a bare Enter-to-dismiss).
 
 The text is an original Aphotic-authored disclaimer, paraphrased from the substance of BlackArch's and Kali's own authorized-use/no-warranty framing — not copied from either. **Use this tooling only against systems you own or are explicitly authorized to test.**
 

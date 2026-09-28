@@ -98,20 +98,20 @@ Column {
 }
 ```
 
-Reach for the shell's own token/singleton layer (`qs.Commons`, `qs.Ui`)
-for colors and spacing instead of hardcoding values. A plugin's
-settings pane should look like it belongs, not like a themed guest.
-Look at how Agent Graph's dashboard tab or the OpenRGB pane pulls
-`Colours`/`Style` in for the exact imports.
+Reach for the shell's own token/singleton layer for colors and spacing
+instead of hardcoding values: `import qs.config` for `Tokens` (spacing,
+radius, fonts), `import qs.services` for `Colours` (the live palette) and
+`Settings`, and `import qs.components` for the shared building blocks
+(`StyledText`, `StyledRect`, `SettingsRow` and the rest). A plugin's
+settings pane should look like it belongs, not like a themed guest. The
+Spectrum (`visualizer`) and Live Wallpapers plugins both ship a small
+settings pane worth copying the imports from.
 
 ## 4. Validate before installing
 
 ```sh
 aphotic plugin validate ~/aphotic-plugins/clock-pane
 ```
-
-*(`plugin validate` is a recent addition. If your install predates it,
-`aphotic sync` picks it up along with everything else.)*
 
 This runs entirely against the folder: nothing installed, no QML
 loaded. It catches the manifest mistakes that would otherwise surface
@@ -185,7 +185,7 @@ cheap to run; run all three before calling it done.
 |---|---|
 | `validate` fails on a field you're sure you set | TOML section headers are matched literally (`[ui.settings_pane]`, not `[ui.settings-pane]`) and the reader is single-section-match; a duplicate section header further down silently shadows the first |
 | Plugin installs and validates clean, but nothing appears | Check `requires_layer`/`requires_data`. A gate that's never satisfied renders nothing, with no error. Confirm with `aphotic plugin list --json`'s `ui.surfaces[].requires_layer` |
-| Settings section doesn't show up where expected | `parent` didn't match an existing Settings category id, so it fell back. Check `SettingsCategories.list` for valid ids |
+| Settings section doesn't show up where expected | `parent` didn't match an existing Settings category id, so it fell back to the Plugins pane. Valid ids: `appearance`, `themeCreator`, `personalization`, `bar`, `launcher`, `clock`, `osd`, `displays`, `language`, `workspaceProfiles`, `ai`, `network`, `power`, `plugins`, `system`, `about` |
 | Worked before, went blank after a `git pull` on a `--link` install | `aphotic plugin resync` rewrites the registry entry from the manifest on disk. A manifest edit under a linked install doesn't take effect until something re-reads it |
 | Dashboard tab or notch tile vanished after a config resync | `modules/plugins/<name>` lives inside the tree `install.sh` fully replaces on every config deploy. Run `aphotic plugin relink-ui-modules` |
 | A singleton that's supposed to act on its own (a timer, a background poll) never fires, no error anywhere | Quickshell only constructs a QML singleton the first time some other file *names* it. A `pragma Singleton` nothing imports never runs, with no error logged. Make sure your plugin's own component actually references it somewhere, not just declares it |

@@ -1,6 +1,6 @@
 # Keybindings
 
-Nearly every keybind lives in one place — [`Configs/hypr/keybinds.lua`](https://github.com/T-Crypt/Aphotic-Hypr/blob/main/Configs/hypr/keybinds.lua) — grouped exactly as below. Every `qs -c aphotic ipc call ...` target the shell exposes has a keybind; anything below not bound to a key is intentionally IPC-only (scriptable, but not meant to be memorized). One exception: `SUPER+SHIFT+W` (see Quickshell Surfaces below) is bound at runtime by the shell itself, not `keybinds.lua`, because it only exists while a plugin needs it.
+Nearly every keybind lives in one place — [`Configs/hypr/keybinds.lua`](https://github.com/T-Crypt/Aphotic-Hypr/blob/main/Configs/hypr/keybinds.lua) — grouped as below. Some shell IPC calls have no keybind on purpose and are for scripts only (for example `bar setSkin`, `inference enter`/`exit`). One exception: `SUPER+SHIFT+W` (see Quickshell Surfaces below) is bound at runtime by the shell itself, not `keybinds.lua`, because it only exists while a plugin needs it.
 
 The keybinds cheatsheet (`SUPER+K`) and the launcher's `!` mode both read Hyprland's own live bind table, not this page or `keybinds.lua` directly — so after editing `keybinds.lua` or pulling an update that changes it, run `aphotic reload --full` (or fully restart Hyprland) to see the change reflected there. A plain `aphotic reload` only reloads Quickshell's own modules and never touches Hyprland's bind table.
 
@@ -10,7 +10,7 @@ See [Supported Features](Supported-Features) for what each prefix mode does insi
 
 | Keys | Action |
 | :-- | :-- |
-| <kbd>Super</kbd> + <kbd>A</kbd> or <kbd>Super</kbd> + <kbd>Space</kbd> | Open the launcher (apps, clipboard, emoji, windows, wallpaper, projects) |
+| <kbd>Super</kbd> + <kbd>A</kbd> or <kbd>Super</kbd> + <kbd>Space</kbd> | Open the launcher (apps, clipboard, emoji, windows, themes and wallpapers, projects, settings, keybinds, calculator) |
 
 ## Apps & Tools
 
@@ -84,12 +84,26 @@ The real Quickshell picker (drag-select with live client-window snapping and a f
 | <kbd>Super</kbd> + <kbd>Shift</kbd> + <kbd>F</kbd> | Toggle fullscreen |
 | <kbd>Super</kbd> + <kbd>&larr;</kbd>/<kbd>&rarr;</kbd>/<kbd>&uarr;</kbd>/<kbd>&darr;</kbd> | Move focus between windows |
 | <kbd>Super</kbd> + <kbd>Shift</kbd> + <kbd>&larr;</kbd>/<kbd>&rarr;</kbd>/<kbd>&uarr;</kbd>/<kbd>&darr;</kbd> | Move (swap) the focused window in a direction |
-| <kbd>Alt</kbd> + <kbd>Tab</kbd> | Cycle to the next window |
-| <kbd>Alt</kbd> + <kbd>Shift</kbd> + <kbd>Tab</kbd> | Cycle to the previous window |
+| <kbd>Alt</kbd> + <kbd>Tab</kbd> | Open the window switcher on the next window (see [Window switcher](#window-switcher)) |
+| <kbd>Alt</kbd> + <kbd>Shift</kbd> + <kbd>Tab</kbd> | Open the window switcher on the previous window |
 | <kbd>Super</kbd> + <kbd>G</kbd> | Toggle group |
 | <kbd>Super</kbd> + <kbd>Ctrl</kbd> + <kbd>H</kbd> / <kbd>Super</kbd> + <kbd>Ctrl</kbd> + <kbd>L</kbd> | Cycle group tabs backward/forward |
 | <kbd>Super</kbd> + <kbd>LMB</kbd> drag | Move window |
 | <kbd>Super</kbd> + <kbd>RMB</kbd> drag | Resize window |
+
+## Window switcher
+
+<kbd>Alt</kbd>+<kbd>Tab</kbd> opens an overlay that snapshots every window once. While it's open (holding <kbd>Alt</kbd> is optional for every key below):
+
+| Keys | Action |
+| :-- | :-- |
+| <kbd>Tab</kbd> / <kbd>Shift</kbd> + <kbd>Tab</kbd> | Next / previous window |
+| <kbd>&larr;</kbd> / <kbd>&rarr;</kbd> | Previous / next workspace |
+| <kbd>&uarr;</kbd> / <kbd>&darr;</kbd> | Previous / next window in that workspace |
+| <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> <kbd>F</kbd> <kbd>G</kbd> <kbd>H</kbd> <kbd>J</kbd> <kbd>K</kbd> <kbd>L</kbd> <kbd>;</kbd> | Jump to workspace 1–10 (<kbd>A</kbd> is 1, <kbd>;</kbd> is 10) |
+| <kbd>1</kbd>–<kbd>9</kbd> | Pick the window with that badge |
+| Release <kbd>Alt</kbd>, or <kbd>Enter</kbd> / <kbd>Space</kbd> | Switch to the selection |
+| <kbd>Esc</kbd> | Cancel |
 
 ## Workspaces
 
@@ -113,8 +127,11 @@ The launcher (<kbd>Super</kbd>+<kbd>A</kbd> or <kbd>Super</kbd>+<kbd>Space</kbd>
 | `>` | Clipboard history (pin frequent snippets/commands so they survive `cliphist`'s rolling history) | `cliphist` |
 | `:` | Emoji picker | `Configs/quickshell/aphotic/data/emoji.txt` |
 | `/` | Switch to an open window | Hyprland's own window list |
-| `~` | Change wallpaper | Files in `~/.config/awww` |
-| `@` | Jump to a project — opens a terminal running `claude` plus an editor | Git repos under `~/Projects`/`~/repos` (or your configured project roots) |
+| `~` | Browse themes; `~<theme>/` lists that theme's wallpapers | Theme folders in `~/.config/awww` |
+| `@` | Jump to a project — opens a terminal running `claude`, plus VS Code if it's installed | Git repos under `~/Projects`/`~/repos` (or your configured project roots) |
+| `?` | Jump to a Settings category or plugin pane | Settings' own search index |
+| `!` | Search keybinds | Hyprland's live bind table |
+| `=` | Calculator | A built-in expression parser (never `eval`) |
 
 ## Customization
 

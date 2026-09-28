@@ -11,14 +11,15 @@ Links to the project itself and the real upstream projects Aphotic depends on or
 
 ## Stack
 
-The tools Aphotic is actually built on — see the README's [Stack](https://github.com/T-Crypt/Aphotic-Hypr/blob/main/README.md#stack) section:
+The tools Aphotic is actually built on:
 
 - **Window manager**: [Hyprland](https://github.com/hyprwm/Hyprland)
 - **Shell**: [Quickshell](https://quickshell.org) — hand-vendored, the QML is checked into the repo
 - **Terminal**: [Kitty](https://github.com/kovidgoyal/kitty)
 - **File manager**: [Thunar](https://github.com/xfce-mirror/thunar)
 - **Wallpaper engine**: [awww](https://codeberg.org/LGFae/awww)
-- **Color generation**: [wallust](https://codeberg.org/dj95/wallust)
+- **Color generation**: [wallust](https://codeberg.org/explosion-mental/wallust), and [matugen](https://github.com/InioX/matugen) for themes that pin it
+- **Login screen**: [greetd](https://sr.ht/~kennylevinsen/greetd/), running the Aphotic greeter
 - **Audio visualizer**: [Cava](https://github.com/karlstav/cava)
 - **Firefox theming**: [Pywalfox](https://addons.mozilla.org/en-US/firefox/addon/pywalfox/)
 - **VS Code theming**: [Wal Theme](https://marketplace.visualstudio.com/items?itemName=dlasagno.wal-theme)
@@ -26,7 +27,7 @@ The tools Aphotic is actually built on — see the README's [Stack](https://gith
 
 ## Credit
 
-Aphotic started as a fork of [Tittu](https://github.com/prasanthrangan)'s minimalist Hyprland dotfiles, and the Quickshell shell's earliest visual direction owes a debt to [caelestia-dots/shell](https://github.com/caelestia-dots/shell). See the README's [Credit](https://github.com/T-Crypt/Aphotic-Hypr/blob/main/README.md#credit) section for the full history.
+Aphotic started as a fork of [Tittu](https://github.com/prasanthrangan)'s minimalist Hyprland dotfiles, and the Quickshell shell's earliest visual direction owes a debt to [caelestia-dots/shell](https://github.com/caelestia-dots/shell).
 
 Theme wallpapers are pulled from these community wallpaper repos:
 
