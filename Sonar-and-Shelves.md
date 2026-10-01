@@ -1,6 +1,6 @@
 # Sonar and Shelves
 
-These controls are part of the `feature/sonar-shelves` change under review. The released shell gains them after the feature lands.
+These controls are available on the edge channel (`dev`). Stable installations gain them with the next release.
 
 ## Reveal controls with Sonar
 
