@@ -142,3 +142,7 @@ The launcher (<kbd>Super</kbd>+<kbd>A</kbd> or <kbd>Super</kbd>+<kbd>Space</kbd>
 - [Supported Features](Supported-Features) — what each bound action actually does
 - [Getting Started](Getting-Started) — a first walkthrough
 - [Advanced Usage](Advanced-Usage) — deeper workflows built on these binds
+
+## Opt-in Sonar and shelves
+
+The feature under review adds **Super + grave** for Sonar and **Super + [ / ]** for the focused output's left/right shelf. These bindings exist only while their feature is enabled and the live combination is free. See [Sonar and Shelves](Sonar-and-Shelves) for configuration, dismissal and IPC.

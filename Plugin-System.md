@@ -140,3 +140,43 @@ Settings → Plugins covers the same ground with a GUI: an **Installed** list (e
 - [Agentic Workflows](Agentic-Workflows) — the flagship `ui-surface` plugins (Agent Graph, Agent Audit, Agent Notch Tile) and the three `harness-hook` plugins they pair with
 - [Supported Features](Supported-Features) — where the plugin system fits among everything else
 - [CLI Reference](CLI-Reference) — full command syntax
+
+## Shelf tabs and Sonar
+
+The `feature/sonar-shelves` change adds the `edge_tab` surface kind. This contract is under review until the feature lands. A plugin declares `ui-surface` and one `[ui.edge_tab]` block:
+
+```toml
+[ui.edge_tab]
+id = "panel"
+label = "Panel"
+icon = "extension"
+component = "qml/Panel.qml"
+edges = ["left", "right"]
+notch = false
+# requires_layer = "ai"
+# requires_data = "harness"
+```
+
+The component is a plain Item inside a fixed shell budget. The host supplies `output` and `screen` as connector-name strings, `edge` as `left`, `right` or `notch`, and `active` as a boolean. Declare these properties on the root Item. Required properties receive their values before construction. Tab IDs use `plugin-name:panel`; they cannot shadow a core tab. The shell constructs content only while shown and destroys it on close or registry revocation. Layer/data gates and safe mode apply before construction. Notch placement requires both `notch = true` and the user's notch opt-in.
+
+Omitting `edges` allows both shelf edges. Invalid placement fails closed. The registry carries placement as data; the plugin cannot resize or position the host window. Use [Sonar and Shelves](Sonar-and-Shelves) for output settings and IPC.
+
+API v2 adds the `sonar.register` grant:
+
+```toml
+[api]
+version = 2
+uses = ["sonar.register"]
+```
+
+`PluginApi.handle(pluginName).sonar` exposes `register(localId, descriptor)`, `update(localId, descriptor)` and `unregister(localId)`. A descriptor has `label`, `output`, `rect: {x, y, width, height}`, optional `shortcut`, and an optional action naming the plugin's own declared surface (`plugin:plugin-name/surface-id`). Rectangles use logical coordinates local to the named output. Use finite coordinates and positive dimensions. Register shown controls and unregister them when hidden or destroyed. Registration is bounded to 64 targets per plugin and revoked when its plugin or grant disappears. V1 plugins retain their existing API behavior.
+
+```qml
+import QtQuick
+Item {
+    required property string output
+    required property string screen
+    required property string edge
+    required property bool active
+}
+```

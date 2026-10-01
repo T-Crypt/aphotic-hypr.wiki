@@ -73,3 +73,5 @@ chmod +x install.sh
 ```
 
 On a terminal, running with no flags starts the guided setup: four short steps and one summary to accept before anything changes. It installs the newest release. See [Getting Started](Getting-Started) for what happens next, or [Installation](Installation) for the full flag reference.
+
+- [Sonar and Shelves](Sonar-and-Shelves): controls and plugin contracts for the opt-in feature under review.
