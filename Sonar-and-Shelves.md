@@ -4,7 +4,7 @@ These controls are available on the edge channel (`dev`). Stable installations g
 
 ## Reveal controls with Sonar
 
-In Settings → Sonar & Shelves, enable Sonar, then use Preview or **Super + grave**. A two-second ping starts at the cursor and labels available shell and plugin controls across outputs. Reduced motion shows the answers without the sweep. A key or click dismisses the ping; locks and blocking prompts cancel it.
+In Settings → Sonar & Shelves, enable Sonar, then use Preview or **Super + grave**. A two-second ping starts at the cursor and labels available shell and plugin controls across outputs. The radar wave follows the theme accent, with faint trailing rings and soft rounded highlights. Shelf edges answer with a short ripple. Reduced motion shows the answers without the sweep. A key or click dismisses the ping; locks and blocking prompts cancel it.
 
 Show disabled-feature ghosts is a separate opt-in. Ghosts offer Open, Enable or Settings after checking the feature's current eligibility. Reading a disabled plugin's metadata does not load its QML. Enable uses the existing plugin command and reports failures.
 
