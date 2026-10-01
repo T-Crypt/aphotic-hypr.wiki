@@ -18,7 +18,7 @@ Running apps belong to the selected output by default; the all-output option bro
 
 Visible handles, icon magnification, notch tab placement, launch echo and tab acknowledgement each default off. Handles use their visible bounds for input. Closed docks and panels hold no content; with handles off, the shelf host also unmounts. Magnification is capped at 1.15 and honors reduced motion. Launch echo answers a new app window; acknowledgement answers a ready panel. Both effects have finite lifetimes.
 
-User shortcuts take priority. The shell checks the live bind table before registering these combinations; Settings reports conflicts or unavailable checks. Preview and IPC remain available.
+Shortcuts stay available when wallpaper or theme changes reload the compositor. User shortcuts take priority. The shell checks the live bind table before registering these combinations; Settings reports conflicts or unavailable checks. Preview and IPC remain available.
 
 ## IPC and runtime state
 
