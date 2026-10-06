@@ -13,8 +13,10 @@ The command list below is generated from those headers by `tools/ci/gen_cli_refe
 
 ## Core
 
-- `aphotic agent` -- Update the local agent usage record
+- `aphotic agent` -- Track AI coding-agent usage and feed the agent event stream
 - `aphotic agent usage-update` -- Parse local Claude/Codex transcripts and write agent-usage.json
+- `aphotic agent emit <event>` -- Write one validated v2 agent event through the hook writer
+- `aphotic agent run --harness NAME -- <command...>` -- Wrap a command with session_start and session_end
 - `aphotic diff` -- Report drift between aphotic.toml and what's actually installed/running
   - `--json` -- Machine-readable drift report
 - `aphotic doctor` -- Check dependencies and report version/config drift
