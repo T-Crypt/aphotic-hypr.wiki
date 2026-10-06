@@ -32,6 +32,11 @@ The visible layer is a single hand-vendored [Quickshell](https://quickshell.org)
 - [CLI Reference](CLI-Reference) — every `aphotic` command
 - [Advanced Usage](Advanced-Usage) — real configurations and workflows
 
+**Building Aphotic**
+- [Developer SDK](Developer-SDK) — the hub: one page pointing at each guide for contributors and agents
+- [Dev VM](Dev-VM) — a disposable test machine on libvirt or Proxmox, and a prompt that hands the setup to your own agent
+- [Contributor Workflow](Contributor-Workflow) — the two channels, testing PRs in the VM, what CI runs
+
 **Reference**
 - [Architecture](Architecture) — how the repo is laid out
 - [Compatibility](Compatibility) — what Aphotic does and doesn't support
