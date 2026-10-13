@@ -35,7 +35,7 @@ Switch live from Settings → Bar (with real live-scaled previews), `aphotic bar
 A collapsed strip that sits against whichever edge the bar is docked to and expands on click. Two tiles ship with the base shell and every install has them:
 
 - **Processes** — a live, sortable process list (CPU, memory, or per-process GPU VRAM on NVIDIA hardware), fixed-height rows so the notch doesn't resize as processes come and go.
-- **Commands** — a command palette over your own pinned action slots (Settings → Bar → Command palette), resolved against every action the core shell and your installed plugins currently offer. Empty until you pin something; nothing shows up here that isn't explicitly added.
+- **Commands** — a command palette over your own pinned action slots (Settings → Bar → Command palette), resolved against every action the core shell and your installed plugins currently offer. Six core actions are pinned in that list when the shell first runs, and the tile draws only the slots that are enabled, so nothing else lands here on its own. A slot whose action does not resolve at the moment, because the plugin behind it is disabled, drops out of the tile and stays in your settings for when it comes back. The same list reaches a keybind or a script through `qs -c aphotic ipc call aphotic action <id>`, so this tile is one consumer of the actions rather than the list itself.
 
 Any plugin that declares a `[ui.notch_tile]` surface — the Agent Notch Tile and Dev Notch Tile plugins, for two — adds its own tile alongside these, with no edit needed here. A switcher strip to move between tiles only appears once there's more than one.
 
