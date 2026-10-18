@@ -2,6 +2,30 @@
 
 > These notes track real, shipped changes — sourced from the repo's own version-bump commits and [`RELEASE_NOTES.md`](https://github.com/T-Crypt/Aphotic-Hypr/blob/main/RELEASE_NOTES.md), not a projected roadmap. For the granular commit-by-commit history behind any entry, see the [compare view](https://github.com/T-Crypt/Aphotic-Hypr/commits/main) on GitHub.
 
+## v2.0.9 — October 18, 2026
+
+**A guided installer**, **Signal surfaces across the shell**, **plugin keybinds and overlays**, and **a Signal Spine dashboard layout**.
+
+- `install-tui.sh` walks you through profile, layers, theme and options before anything runs, then shows each stage with a live log. Flatpak apps are a profile extension point, and the installer skips packages that conflict with ones you already have
+- Icons render on first boot: the installer rebuilds the font cache, and `aphotic doctor` checks for the icon font
+- Signal surfaces reach notifications and the OSD, Settings, the bar widgets, the cheatsheet, the launcher, the switcher, the workspace view, the wallpaper picker, and the lock card and greeter. Interact replaces the ripple, and the notch meets the bar with no hairline gap in every style
+- Signal Spine is a second layout for the Dashboard tab, with VRAM in use beside GPU load. Pick it in Settings → Appearance → Dashboard layout; Classic stays the default
+- A plugin can bind keys while it is enabled (`[keybind]`) and present its own overlay (plugin API v3)
+- Pi and OMP join the agent harnesses, a harness can name its global rules file, and a failed tool call records its command, exit code and one scrubbed error line
+- An engine registry reads descriptors from core, plugins and `~/.config/aphotic/engines/`, and an engine that reports through a stream shows in Flow under its own name
+- SUPER+R records a screen area, a shortcut toggles full opacity on a tiled window, and Settings search reveals the row it found
+- gamescope joins the gaming layer; docker, docker-compose and npm join the dev layer
+- State writes are atomic, so a bad registry read no longer empties the shell
+
+## v2.0.8 — October 7, 2026
+
+**VPN support** (Tailscale, Netbird, Mullvad, OpenVPN), **a clean install path for hybrid NVIDIA laptops**, and **shell icons that render on first boot**.
+
+- Harness v2: `aphotic agent emit` and `aphotic agent run`, and a Codex stream consumer
+- A developer hub on the site and a Proxmox dev VM helper
+- Signal becomes the design language; Settings gets outlines and direct Signal selection
+- Standalone llama.cpp servers show their VRAM as claims
+
 ## v2.0.7 — September 27, 2026
 
 **The Signal line skin** brings one new look and one motion to every surface, and **the Aphotic greeter becomes your login screen**.

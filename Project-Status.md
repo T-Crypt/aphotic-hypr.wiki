@@ -1,6 +1,6 @@
 # Project Status
 
-Aphotic is currently at **v2.0.7** and considered **beta software**. Most core features are stable and in daily use, but this is still an actively evolving desktop shell — expect occasional rough edges, especially around newer modules and edge-case hardware/theme combinations. If something breaks or looks wrong, please open an [Issue](https://github.com/T-Crypt/Aphotic-Hypr/issues) with your theme, profile/layers, GPU, and repro steps.
+Aphotic is currently at **v2.0.9** and considered **beta software**. Most core features are stable and in daily use, but this is still an actively evolving desktop shell — expect occasional rough edges, especially around newer modules and edge-case hardware/theme combinations. If something breaks or looks wrong, please open an [Issue](https://github.com/T-Crypt/Aphotic-Hypr/issues) with your theme, profile/layers, GPU, and repro steps.
 
 ## What's shipped
 
