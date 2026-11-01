@@ -102,6 +102,12 @@ Quickshell picks up the new palette live via `Colours.qml`'s file watch — no r
 
 Each theme curates its own committed wallpaper set directly in the repo (under 20MB total across all eight), enough to keep a fresh `git clone` small even on a slow connection. There is no separate opt-in wallpaper pool — each theme's wallpapers ship with it.
 
+## Window opacity
+
+**Settings → Appearance → Windows → Window opacity** sets how see-through every window is, from 30% to fully opaque. The change applies to the running session as you drag and is saved to `~/.config/hypr/appearance.lua`, which Hyprland loads at start.
+
+Hyprland multiplies opacities, so the slider scales every window. Apps with their own opacity rule in `windows.lua` stay that much more transparent than the rest: kitty's 0.90 rule at a 0.80 slider shows at 0.72. Set an exact value for one app with `override` in `custom.lua`. A `decoration` opacity you set in `custom.lua` wins over the slider at the next reload.
+
 ## Picking a wallpaper
 
 <kbd>Super</kbd> + <kbd>W</kbd> opens the picker over your desktop, showing the wallpapers in the active theme. Arrow keys move, <kbd>Enter</kbd> applies, <kbd>Esc</kbd> puts back what you had. The wallpaper under the cursor previews live on the real desktop once you stop moving, rather than on every card you pass, because each apply re-runs the colour engine.
