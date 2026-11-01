@@ -2,6 +2,20 @@
 
 > These notes track real, shipped changes — sourced from the repo's own version-bump commits and [`RELEASE_NOTES.md`](https://github.com/T-Crypt/Aphotic-Hypr/blob/main/RELEASE_NOTES.md), not a projected roadmap. For the granular commit-by-commit history behind any entry, see the [compare view](https://github.com/T-Crypt/Aphotic-Hypr/commits/main) on GitHub.
 
+## v2.0.10 — November 1, 2026
+
+**A live-tile Dashboard**, **coding agents you choose and order**, **any OpenAI-compatible engine in the AI tile**, and **wallpaper packs on request**.
+
+- The Dashboard tab is a grid of live tiles: processor and network curves, memory and graphics rings, media, weather, calendar and agent sessions
+- Settings → AI → Coding agents picks which harnesses show and their order; the first is the default the bar selects and projects open in. Drop-in harnesses get a bar tab and, when they name their transcript files, today's token counts
+- The agent popout shows each session as running, waiting on you, compacting or idle, closes sessions whose agent exited without saying so, and shows today's cost and usage limits when a harness reports them
+- vLLM, SGLang, KoboldCpp, LocalAI, any other OpenAI-compatible server and one you started by hand show their models and GPU memory
+- Core ships one wallpaper per theme; the rest moved to the wallpaper-packs plugin, fetched with `aphotic wallpaper fetch`. Existing installs keep every wallpaper they have
+- Settings → Appearance → Windows → Window opacity, 30% to 100%, applied as you drag
+- Plugin overlays can mask several regions, take the keyboard on request and ask for compositor blur
+- The taskbar and minimal bar styles fit a side dock
+- A flag-driven install with no terminal copies Aphotic's configs; `--no-configs` installs packages only
+
 ## v2.0.9 — October 18, 2026
 
 **A guided installer**, **Signal surfaces across the shell**, **plugin keybinds and overlays**, and **a Signal Spine dashboard layout**.
