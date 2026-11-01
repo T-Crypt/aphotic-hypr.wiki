@@ -88,6 +88,9 @@ The command list below is generated from those headers by `tools/ci/gen_cli_refe
 - `aphotic vpn disconnect [--provider <id> [name]]` -- Disconnect
 - `aphotic vpn autostart` -- Connect only if Settings.vpnAutoConnect is true (called from startup.lua)
 - `aphotic wallpaper` -- Set, randomize, or cycle the wallpaper
+- `aphotic wallpaper fetch [theme..] [--all] [--dry-run]` -- Download a theme's wallpapers from installed packs
+- `aphotic wallpaper packs` -- List installed wallpaper packs and what they cover
+- `aphotic wallpaper index [theme..]` -- Record image sizes so ultrawide screens get ultrawide images
   - `-f, --file <path>` -- Set a specific wallpaper (must live under a theme folder)
   - `--random` -- Pick a random wallpaper from the active theme
   - `--next` -- Advance to the next wallpaper in the active theme, in order
